@@ -1,0 +1,67 @@
+# decstudio
+
+A horizontal piano roll editor for DECtalk singing. Place phonemes as notes on a pitch-vs-time grid, then play the composition via the DECtalk WASM engine.
+
+## Quick start
+
+```bash
+pnpm dev      # dev server at http://localhost:5173
+pnpm build    # production build to dist/
+pnpm preview  # preview production build
+```
+
+## Project structure
+
+```
+src/
+  app.jsx                   — root component, state, play/stop lifecycle
+  main.jsx                  — entry point
+  components/
+    PhonemePalette.jsx      — phoneme selector (vowels, consonants, silence)
+    PianoRoll.jsx           — 37-row × 64-col grid, click to place/remove
+    Transport.jsx           — play/stop buttons + DECtalk ready indicator
+  lib/
+    dectalk.js              — DECtalk init/speak/reset wrapper
+    audio.js                — Web Audio API playback (Int16Array → AudioBuffer)
+    compile.js              — Note[] → DECtalk phoneme string
+public/
+  DECtalkMini.wasm          — copied from node_modules/@dectalk/dectalk
+```
+
+## DECtalk integration
+
+The `@dectalk/dectalk` npm package provides a WASM-based DECtalk engine (`DECtalkMini.wasm`). Key integration details:
+
+### Browser polyfills (`src/lib/dectalk.js`)
+Two polyfills run before the DECtalk module is imported:
+- `setImmediate` → `setTimeout(fn, 0)` — used by DECtalk.js constructor for deferred init
+- `global` → `{ window: globalThis }` — DECtalk.js references `global.window`; cannot be `window` itself because `window.window` is a read-only getter
+
+### C string marshaling (critical)
+The original DECtalk.js `speak()` calls `this.module._tts_speak(text, format)` directly. This passes a JavaScript string to a raw WASM function expecting `const char*` (i32 pointer). The WASM interprets the JS object as a near-zero memory address, reading Emscripten heap garbage (the "emsc" cookie).
+
+**Fix**: Use `mod.ccall('tts_speak', 'number', ['string', 'number'], [text, 1])` which properly strings JS strings to C pointers via Emscripten's type marshaling. This applies to EVERY call that passes text — including `[:PHONE ON]` command strings.
+
+### WASM path
+The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptName` is null in ESM contexts). The file is copied to `public/` so Vite serves it at `/DECtalkMini.wasm`.
+
+## Audio playback (`src/lib/audio.js`)
+- DECtalk returns `Int16Array` samples at 11025 Hz
+- Convert to `Float32Array` (divide by 32768) for Web Audio API `AudioBuffer`
+- `AudioContext` created lazily on first play (handles autoplay policy)
+- `stopAudio()` calls `source.stop()` to abort playback
+
+## Compile engine (`src/lib/compile.js`)
+- Sorts notes by `startCell`, then pitch
+- Generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...].`
+- Auto-inserts `_<63>` silence gaps between non-adjacent notes
+- Silence phonemes (`_`) are output as `_<dur>` (no pitch, prevents pitch glide)
+
+## Grid dimensions
+- 37 pitch rows: DECtalk #1 (C2/MIDI 36) at bottom → #37 (C5/MIDI 72) at top
+- 64 time columns (16 beats × 4 sixteenths)
+- Default 120 BPM → cell = 125ms
+- Single row is 1 cell wide (duration=1). Click to place, click again to remove.
+
+## Phoneme reference
+See `SINGING.md` for the full phoneme table, pitch-to-note mapping, and note construction strategies.
