@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "preact/hooks";
+import { useState, useEffect, useRef, useMemo } from "preact/hooks";
 import { PhonemePalette } from "./components/PhonemePalette.jsx";
 import { PianoRoll } from "./components/PianoRoll.jsx";
 import { Transport } from "./components/Transport.jsx";
@@ -12,6 +12,7 @@ export function App() {
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const sourceRef = useRef(null);
+  const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
 
   useEffect(() => {
     initDECtalk()
@@ -87,6 +88,7 @@ export function App() {
           onStop={handleStop}
           isPlaying={isPlaying}
           isReady={isReady}
+          compiledString={compiledString}
         />
         <PianoRoll
           notes={notes}

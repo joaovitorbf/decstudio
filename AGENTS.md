@@ -19,7 +19,7 @@ src/
   components/
     PhonemePalette.jsx      — phoneme selector (vowels, consonants, silence)
     PianoRoll.jsx           — 37-row × 64-col grid, click to place/remove
-    Transport.jsx           — play/stop buttons + DECtalk ready indicator
+    Transport.jsx           — play/stop buttons, DECtalk ready indicator, compiled string display
   lib/
     dectalk.js              — DECtalk init/speak/reset wrapper
     audio.js                — Web Audio API playback (Int16Array → AudioBuffer)
@@ -56,6 +56,12 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...].`
 - Auto-inserts `_<63>` silence gaps between non-adjacent notes
 - Silence phonemes (`_`) are output as `_<dur>` (no pitch, prevents pitch glide)
+
+## Compiled string display
+- `Transport` receives a `compiledString` prop computed via `useMemo` in `App`
+- Shows the live DECtalk phoneme string in a monospace box below the controls
+- Updates automatically as notes are added, removed, or modified
+- Displays a placeholder when no notes are placed
 
 ## Grid dimensions
 - 37 pitch rows: DECtalk #1 (C2/MIDI 36) at bottom → #37 (C5/MIDI 72) at top
