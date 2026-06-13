@@ -20,6 +20,10 @@ export function App() {
       .catch((e) => console.error("DECtalk init failed:", e));
   }, []);
 
+  function overlaps(a, b) {
+    return a.startCell < b.startCell + b.duration && a.startCell + a.duration > b.startCell;
+  }
+
   function toggleNote(pitch, startCell, duration = 1) {
     setNotes((prev) => {
       const idx = prev.findIndex(
@@ -28,6 +32,8 @@ export function App() {
       if (idx !== -1) {
         return prev.filter((_, i) => i !== idx);
       }
+      const newNote = { startCell, duration };
+      if (prev.some((n) => overlaps(n, newNote))) return prev;
       return [
         ...prev,
         {
@@ -42,7 +48,13 @@ export function App() {
   }
 
   function updateNote(id, updates) {
-    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, ...updates } : n)));
+    setNotes((prev) => {
+      const target = prev.find((n) => n.id === id);
+      if (!target) return prev;
+      const updated = { ...target, ...updates };
+      if (prev.some((n) => n.id !== id && overlaps(n, updated))) return prev;
+      return prev.map((n) => (n.id === id ? updated : n));
+    });
   }
 
   async function handlePlay() {

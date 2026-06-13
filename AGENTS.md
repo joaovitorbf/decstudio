@@ -63,6 +63,12 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Updates automatically as notes are added, removed, or modified
 - Displays a placeholder when no notes are placed
 
+## Note overlap constraints (`src/app.jsx`)
+- No two notes may overlap in time, regardless of pitch/row
+- `overlaps(a, b)` checks if two notes share any column: `a.startCell < b.startCell + b.duration && a.startCell + a.duration > b.startCell`
+- `toggleNote` rejects placement if the new note overlaps any existing note
+- `updateNote` rejects drag/resize if the updated bounds would overlap any other note (the note simply stops at the boundary)
+
 ## Grid dimensions
 - 37 pitch rows: DECtalk #1 (C2/MIDI 36) at bottom → #37 (C5/MIDI 72) at top
 - 64 time columns (16 beats × 4 sixteenths)
