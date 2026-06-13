@@ -22,7 +22,7 @@ function noteColor(phoneme) {
   return `hsl(${h * 37 % 360}, 70%, 50%)`;
 }
 
-export function PianoRoll({ notes, selectedPhoneme, onToggleNote }) {
+export function PianoRoll({ notes, selectedPhoneme: _selectedPhoneme, onToggleNote }) {
   const gridStyle = {
     display: 'grid',
     gridTemplateColumns: `${LABEL_W}px repeat(${COLS}, ${CELL_W}px)`,
@@ -59,7 +59,7 @@ export function PianoRoll({ notes, selectedPhoneme, onToggleNote }) {
     userSelect: 'none',
   });
 
-  const headerStyle = (col) => ({
+  const headerStyle = () => ({
     width: CELL_W,
     height: 20,
     fontSize: '9px',
@@ -74,7 +74,7 @@ export function PianoRoll({ notes, selectedPhoneme, onToggleNote }) {
   const cells = [];
   for (let col = 0; col <= COLS; col++) {
     cells.push(
-      <div key={`h-${col}`} style={headerStyle(col)}>
+      <div key={`h-${col}`} style={headerStyle()}>
         {col > 0 && col % 4 === 0 ? col / 4 : ''}
       </div>
     );
@@ -93,6 +93,7 @@ export function PianoRoll({ notes, selectedPhoneme, onToggleNote }) {
           key={`c-${row}-${col}`}
           style={cellStyle(row, col)}
           onClick={() => onToggleNote(pitch, col)}
+          aria-label={`${pitchLabel(pitch)} column ${col}`}
         />
       );
     }

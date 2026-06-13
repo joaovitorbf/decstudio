@@ -49,7 +49,6 @@ export function App() {
         samples = speak("Hello world!");
       } else {
         const text = compileToDectalk(notes, 120);
-        console.log("DECtalk text:", text);
         samples = speak(text);
       }
       const source = playInt16Audio(samples, 11025);

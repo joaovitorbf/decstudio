@@ -25,5 +25,5 @@ export function playInt16Audio(samples, sampleRate = 11025) {
 }
 
 export function stopAudio(source) {
-  try { source.stop(); } catch {}
+  try { source.stop(); } catch { /* source may have already ended */ }
 }
