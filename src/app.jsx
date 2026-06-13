@@ -19,7 +19,7 @@ export function App() {
       .catch((e) => console.error("DECtalk init failed:", e));
   }, []);
 
-  function toggleNote(pitch, startCell) {
+  function toggleNote(pitch, startCell, duration = 1) {
     setNotes((prev) => {
       const idx = prev.findIndex(
         (n) => n.pitch === pitch && n.startCell === startCell
@@ -34,10 +34,14 @@ export function App() {
           phoneme: selectedPhoneme,
           pitch,
           startCell,
-          duration: 1,
+          duration,
         },
       ];
     });
+  }
+
+  function updateNote(id, updates) {
+    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, ...updates } : n)));
   }
 
   async function handlePlay() {
@@ -88,6 +92,7 @@ export function App() {
           notes={notes}
           selectedPhoneme={selectedPhoneme}
           onToggleNote={toggleNote}
+          onUpdateNote={updateNote}
         />
       </div>
     </div>
