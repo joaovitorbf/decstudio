@@ -1,0 +1,96 @@
+import { useState, useEffect, useRef } from "preact/hooks";
+import { PhonemePalette } from "./components/PhonemePalette.jsx";
+import { PianoRoll } from "./components/PianoRoll.jsx";
+import { Transport } from "./components/Transport.jsx";
+import { initDECtalk, speak, reset } from "./lib/dectalk.js";
+import { playInt16Audio, stopAudio } from "./lib/audio.js";
+import { compileToDectalk } from "./lib/compile.js";
+
+export function App() {
+  const [notes, setNotes] = useState([]);
+  const [selectedPhoneme, setSelectedPhoneme] = useState("iy");
+  const [isReady, setIsReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const sourceRef = useRef(null);
+
+  useEffect(() => {
+    initDECtalk()
+      .then(() => setIsReady(true))
+      .catch((e) => console.error("DECtalk init failed:", e));
+  }, []);
+
+  function toggleNote(pitch, startCell) {
+    setNotes((prev) => {
+      const idx = prev.findIndex(
+        (n) => n.pitch === pitch && n.startCell === startCell
+      );
+      if (idx !== -1) {
+        return prev.filter((_, i) => i !== idx);
+      }
+      return [
+        ...prev,
+        {
+          id: `${pitch}-${startCell}-${Date.now()}`,
+          phoneme: selectedPhoneme,
+          pitch,
+          startCell,
+          duration: 1,
+        },
+      ];
+    });
+  }
+
+  async function handlePlay() {
+    if (!isReady || isPlaying) return;
+    setIsPlaying(true);
+    try {
+      let samples;
+      if (notes.length === 0) {
+        samples = speak("Hello world!");
+      } else {
+        const text = compileToDectalk(notes, 120);
+        console.log("DECtalk text:", text);
+        samples = speak(text);
+      }
+      const source = playInt16Audio(samples, 11025);
+      sourceRef.current = source;
+      await new Promise((resolve) => { source.onended = resolve; });
+    } catch (e) {
+      console.error("Playback error:", e);
+    } finally {
+      setIsPlaying(false);
+      sourceRef.current = null;
+    }
+  }
+
+  function handleStop() {
+    if (sourceRef.current) {
+      stopAudio(sourceRef.current);
+      sourceRef.current = null;
+    }
+    reset();
+    setIsPlaying(false);
+  }
+
+  return (
+    <div style={{ background: "#111", color: "#ccc", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
+      <header style={{ padding: "12px 16px", borderBottom: "1px solid #333" }}>
+        <h1 style={{ margin: 0, fontSize: "20px", color: "#eee" }}>decstudio</h1>
+      </header>
+      <div style={{ padding: "8px 16px" }}>
+        <PhonemePalette selected={selectedPhoneme} onSelect={setSelectedPhoneme} />
+        <Transport
+          onPlay={handlePlay}
+          onStop={handleStop}
+          isPlaying={isPlaying}
+          isReady={isReady}
+        />
+        <PianoRoll
+          notes={notes}
+          selectedPhoneme={selectedPhoneme}
+          onToggleNote={toggleNote}
+        />
+      </div>
+    </div>
+  );
+}
