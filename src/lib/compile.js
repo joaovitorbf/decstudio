@@ -19,8 +19,6 @@ export function compileToDectalk(notes, bpm = 120) {
       const gap = (next.startCell - (note.startCell + note.duration)) * cellMs;
       if (gap > 0) {
         parts.push(`_<${Math.round(Math.min(gap, 200))}>`);
-      } else {
-        parts.push(`_<63>`);
       }
     }
   }
