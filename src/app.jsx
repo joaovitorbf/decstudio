@@ -60,7 +60,7 @@ export function App() {
       stopAudio(previewSourceRef.current);
       previewSourceRef.current = null;
     }
-    const cellMs = 60000 / 120 / 4;
+    const cellMs = 60000 / 150 / 4;
     const durMs = Math.round(note.duration * cellMs);
     if (durMs <= 0) return;
     if (!isReady || isPlaying) return;
