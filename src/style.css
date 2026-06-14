@@ -348,6 +348,12 @@ body {
   background: #d4c5a9;
 }
 
+.grid-hdr:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+}
+
 .grid-lbl {
   font-family: "Courier New", Courier, monospace;
   font-size: 10px;
@@ -359,6 +365,9 @@ body {
   background: #d4c5a9;
   border-bottom: 1px solid #b8a888;
   user-select: none;
+  position: sticky;
+  left: 0;
+  z-index: 5;
 }
 
 .grid-cell {

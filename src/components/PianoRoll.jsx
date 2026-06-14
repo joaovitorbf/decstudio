@@ -96,7 +96,7 @@ const GridBackground = memo(function GridBackground({ cols }) {
           style={{
             width: CELL_W,
             height: CELL_H,
-            background: row % 2 === 0 ? "#e8dcc0" : "#e0d4b8",
+            background: natural ? "#e0d4b8" : "#d4c5a9",
           }}
         />,
       );
