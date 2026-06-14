@@ -54,7 +54,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 ## Compile engine (`src/lib/compile.js`)
 - Sorts notes by `startCell`, then pitch
 - Generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...].`
-- Auto-inserts `_<63>` silence gaps between non-adjacent notes
+- Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, capped at 200)
 - Silence phonemes (`_`) are output as `_<dur>` (no pitch, prevents pitch glide)
 
 ## Compiled string display
@@ -82,4 +82,3 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - The composed string is used as the `phoneme` field when placing new notes on the grid
 - DECtalk's greedy phoneme parser concatenates them within a single `<dur,pitch>` envelope (see `SINGING.md` §4)
 
-## Phoneme reference
