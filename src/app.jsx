@@ -217,7 +217,7 @@ export function App() {
       function updatePlayhead() {
         if (!sourceRef.current) return;
         if (totalCells > 0 && audioDurS > 0) {
-          const elapsed = ctx.currentTime - playStartRef.current;
+          const elapsed = ctx.currentTime - playStartRef.current + 0.2;
           const cell = Math.floor(Math.min(elapsed / audioDurS, 1) * totalCells);
           setPlayCell(cell);
           const wrap = document.querySelector(".piano-roll-wrap");
