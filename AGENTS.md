@@ -17,7 +17,7 @@ src/
   app.jsx                   — root component, state, play/stop lifecycle
   main.jsx                  — entry point
   components/
-    PhonemePalette.jsx      — phoneme selector (vowels, consonants, silence)
+    PhonemePalette.jsx      — syllable composer: multi-select phonemes concatenated into one note
     PianoRoll.jsx           — 37-row × 64-col grid, click to place/remove
     Transport.jsx           — play/stop buttons, DECtalk ready indicator, compiled string display
   lib/
@@ -75,5 +75,11 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Default 120 BPM → cell = 125ms
 - Single row is 1 cell wide (duration=1). Click to place, click again to remove.
 
+## Syllable composer (`src/components/PhonemePalette.jsx`)
+- Click phoneme buttons to **append** to the composition (supports repeats, e.g. `m` + `aa` + `m` + `aa` = `maamaa`)
+- Click the composed display to **pop** the last phoneme; Clear button resets entirely
+- Active buttons show a `×N` count when a phoneme appears multiple times
+- The composed string is used as the `phoneme` field when placing new notes on the grid
+- DECtalk's greedy phoneme parser concatenates them within a single `<dur,pitch>` envelope (see `SINGING.md` §4)
+
 ## Phoneme reference
-See `SINGING.md` for the full phoneme table, pitch-to-note mapping, and note construction strategies.

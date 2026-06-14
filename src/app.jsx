@@ -8,7 +8,8 @@ import { compileToDectalk } from "./lib/compile.js";
 
 export function App() {
   const [notes, setNotes] = useState([]);
-  const [selectedPhoneme, setSelectedPhoneme] = useState("iy");
+  const [composedPhonemes, setComposedPhonemes] = useState([]);
+  const currentPhoneme = composedPhonemes.join('');
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const sourceRef = useRef(null);
@@ -22,6 +23,18 @@ export function App() {
 
   function overlaps(a, b) {
     return a.startCell < b.startCell + b.duration && a.startCell + a.duration > b.startCell;
+  }
+
+  function togglePhoneme(ph) {
+    if (ph === null) {
+      setComposedPhonemes([]);
+      return;
+    }
+    if (ph === '__pop__') {
+      setComposedPhonemes((prev) => prev.slice(0, -1));
+      return;
+    }
+    setComposedPhonemes((prev) => [...prev, ph]);
   }
 
   function toggleNote(pitch, startCell, duration = 1) {
@@ -38,7 +51,7 @@ export function App() {
         ...prev,
         {
           id: `${pitch}-${startCell}-${Date.now()}`,
-          phoneme: selectedPhoneme,
+          phoneme: currentPhoneme,
           pitch,
           startCell,
           duration,
@@ -94,7 +107,7 @@ export function App() {
         <h1 style={{ margin: 0, fontSize: "20px", color: "#eee" }}>decstudio</h1>
       </header>
       <div style={{ padding: "8px 16px" }}>
-        <PhonemePalette selected={selectedPhoneme} onSelect={setSelectedPhoneme} />
+        <PhonemePalette composed={composedPhonemes} onToggle={togglePhoneme} />
         <Transport
           onPlay={handlePlay}
           onStop={handleStop}
@@ -104,7 +117,6 @@ export function App() {
         />
         <PianoRoll
           notes={notes}
-          selectedPhoneme={selectedPhoneme}
           onToggleNote={toggleNote}
           onUpdateNote={updateNote}
         />

@@ -29,7 +29,7 @@ function snap(v) {
   return Math.round(v / SNAP) * SNAP;
 }
 
-export function PianoRoll({ notes, selectedPhoneme, onToggleNote, onUpdateNote }) {
+export function PianoRoll({ notes, onToggleNote, onUpdateNote }) {
   const gridRef = useRef(null);
 
   function rowY(pitch) {
