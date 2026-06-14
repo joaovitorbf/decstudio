@@ -41,6 +41,11 @@ function noteWidth(dur) {
   return dur * CELL_W + (dur - 1) * 1;
 }
 
+function isNatural(pitch) {
+  const midi = pitch + 35;
+  return !NOTE_NAMES[midi % 12].includes('#');
+}
+
 function GridBackground() {
   const cells = [];
 
@@ -54,8 +59,13 @@ function GridBackground() {
 
   for (let row = ROWS - 1; row >= 0; row--) {
     const pitch = row + 1;
+    const natural = isNatural(pitch);
     cells.push(
-      <div key={`l-${row}`} class="grid-lbl" style={{ width: LABEL_W, height: CELL_H }}>
+      <div key={`l-${row}`} class="grid-lbl" style={{
+        width: LABEL_W,
+        height: CELL_H,
+        background: natural ? '#e0d4b8' : '#d4c5a9',
+      }}>
         {pitchLabel(pitch)}
       </div>
     );

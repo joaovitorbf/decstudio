@@ -64,8 +64,15 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, capped at 200)
 - Silence phonemes (`_`) are output as `_<dur>` (no pitch, prevents pitch glide)
 
-## Empty phoneme fallback (`src/app.jsx`)
-- When a note is placed with no phonemes composed, `phoneme` defaults to `_` (silence) via `currentPhoneme || '_'`
+## Phoneme text input (`src/components/PhonemePalette.jsx`)
+- The composed display is a controlled `<input>` instead of a clickable button
+- Input is validated via greedy left-to-right parsing against the valid phoneme list (longer phonemes match first, e.g. `sh` before `s`); spaces are stripped
+- Invalid input is silently rejected — the input reverts to the last valid composed string
+- Phoneme buttons still append to the composition and their `×N` counts reflect whatever is in the text input
+- Clear button resets the input entirely
+
+## Note placement requires phoneme (`src/app.jsx`)
+- `toggleNote` rejects placement when no valid phoneme is composed (`if (!currentPhoneme) return;`) instead of defaulting to `_` (silence)
 
 ## Compiled string display
 - `Transport` receives a `compiledString` prop computed via `useMemo` in `App`
@@ -92,12 +99,13 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Active buttons show a `×N` count when a phoneme appears multiple times
 - The composed string is used as the `phoneme` field when placing new notes on the grid
 - DECtalk's greedy phoneme parser concatenates them within a single `<dur,pitch>` envelope (see `SINGING.md` §4)
+- See also: **Phoneme text input** section below for typing phonemes directly
 
 ## Phoneme preview (`src/app.jsx`)
-- Each time a phoneme is added via the palette, a preview is synthesized and played at pitch 25 (C4) with 200ms duration
+- Each time the composed phonemes change (added, removed, or replaced), a preview is synthesized and played at pitch 25 (C4) with 200ms duration
 - Uses `speak()` to generate audio synchronously, then plays via `playInt16Audio()`; previous preview is stopped before starting a new one
 - Preview is skipped during main playback (`isPlaying`) or before DECtalk is ready (`isReady`)
-- Tracked via `previewSourceRef` and `prevComposedLengthRef`; the `onended` handler guards against stale source references
+- Tracked via `previewSourceRef`; the `onended` handler guards against stale source references
 
 ## Note playback preview (`src/app.jsx`)
 - When a note is **placed** (`toggleNote`), a preview plays immediately using `playNote(note)`

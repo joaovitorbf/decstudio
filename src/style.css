@@ -150,28 +150,24 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* --- Composed phoneme display --- */
-.composed-box {
-  display: inline-block;
+/* --- Composed phoneme input --- */
+.composed-input {
+  flex: 1;
   padding: 3px 8px;
   background: #fff;
   border: 1px solid #a09070;
+  border-width: 2px;
+  border-style: inset;
+  border-color: #7a6a50 #fff #fff #7a6a50;
   font-family: "Courier New", Courier, monospace;
   font-size: 15px;
   min-width: 80px;
-  min-height: 26px;
-  vertical-align: middle;
-  line-height: 1.6;
+  outline: none;
+  color: #000;
 }
 
-.composed-none {
-  color: #999;
-}
-
-.composed-breakdown {
-  font-size: 11px;
-  color: #7a6a50;
-  font-family: "Courier New", Courier, monospace;
+.composed-input:focus {
+  border-color: #6b3a2a #a09070 #a09070 #6b3a2a;
 }
 
 /* --- Status --- */

@@ -14,7 +14,6 @@ export function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const sourceRef = useRef(null);
   const previewSourceRef = useRef(null);
-  const prevComposedLengthRef = useRef(0);
   const notesRef = useRef(notes);
   const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
 
@@ -31,7 +30,7 @@ export function App() {
       stopAudio(previewSourceRef.current);
       previewSourceRef.current = null;
     }
-    if (composedPhonemes.length > prevComposedLengthRef.current && composedPhonemes.length > 0 && isReady && !isPlaying) {
+    if (composedPhonemes.length > 0 && isReady && !isPlaying) {
       const phonemeStr = composedPhonemes.join('');
       const previewText = `[:PHONE ON][${phonemeStr}<200,25>]`;
       try {
@@ -47,7 +46,6 @@ export function App() {
         console.error("Preview playback error:", e);
       }
     }
-    prevComposedLengthRef.current = composedPhonemes.length;
   }, [composedPhonemes, isReady, isPlaying]);
 
   function overlaps(a, b) {
@@ -84,11 +82,11 @@ export function App() {
       setComposedPhonemes([]);
       return;
     }
-    if (ph === '__pop__') {
-      setComposedPhonemes((prev) => prev.slice(0, -1));
-      return;
-    }
     setComposedPhonemes((prev) => [...prev, ph]);
+  }
+
+  function handleComposedChange(newArray) {
+    setComposedPhonemes(newArray);
   }
 
   function toggleNote(pitch, startCell, duration = 1) {
@@ -101,9 +99,10 @@ export function App() {
     }
     const tmp = { startCell, duration };
     if (notes.some((n) => overlaps(n, tmp))) return;
+    if (!currentPhoneme) return;
     const newNote = {
       id: `${pitch}-${startCell}-${Date.now()}`,
-      phoneme: currentPhoneme || '_',
+      phoneme: currentPhoneme,
       pitch,
       startCell,
       duration,
@@ -164,7 +163,7 @@ export function App() {
         <h1>decstudio</h1>
       </header>
       <div class="app-body">
-        <PhonemePalette composed={composedPhonemes} onToggle={togglePhoneme} />
+        <PhonemePalette composed={composedPhonemes} onToggle={togglePhoneme} onComposedChange={handleComposedChange} />
         <Transport
           onPlay={handlePlay}
           onStop={handleStop}

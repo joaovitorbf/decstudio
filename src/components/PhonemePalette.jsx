@@ -4,10 +4,41 @@ const PHONEME_GROUPS = [
   { label: 'Other', phonemes: ['_'] },
 ];
 
-export function PhonemePalette({ composed, onToggle }) {
+const ALL_PHONEMES = PHONEME_GROUPS.flatMap(g => g.phonemes);
+const SORTED_PHONEMES = [...ALL_PHONEMES].sort((a, b) => b.length - a.length);
+
+function parsePhonemes(input) {
+  const s = input.replace(/\s+/g, '');
+  const result = [];
+  let i = 0;
+  while (i < s.length) {
+    let matched = false;
+    for (const ph of SORTED_PHONEMES) {
+      if (s.slice(i, i + ph.length) === ph) {
+        result.push(ph);
+        i += ph.length;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) return null;
+  }
+  return result;
+}
+
+export function PhonemePalette({ composed, onToggle, onComposedChange }) {
   const counts = {};
   for (const ph of composed) {
     counts[ph] = (counts[ph] || 0) + 1;
+  }
+
+  const composedStr = composed.join('');
+
+  function handleInput(e) {
+    const parsed = parsePhonemes(e.target.value);
+    if (parsed !== null) {
+      onComposedChange(parsed);
+    }
   }
 
   return (
@@ -29,20 +60,13 @@ export function PhonemePalette({ composed, onToggle }) {
         ))}
         <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span class="palette-label" style={{ marginRight: 0 }}>Composed</span>
-          <button
-            onClick={() => onToggle('__pop__')}
-            class="btn btn-sm"
-            disabled={composed.length === 0}
-            title="Click to remove last phoneme"
-            style={{ fontFamily: 'Courier New, monospace', fontSize: '15px', padding: '2px 8px' }}
-          >
-            {composed.length > 0 ? composed.join('') : <span class="composed-none">none</span>}
-          </button>
-          {composed.length > 1 && (
-            <span class="composed-breakdown">
-              {composed.map((ph, i) => `${ph}${i < composed.length - 1 ? ' + ' : ''}`).join('')}
-            </span>
-          )}
+          <input
+            type="text"
+            value={composedStr}
+            onInput={handleInput}
+            placeholder="type phonemes..."
+            class="composed-input"
+          />
           {composed.length > 0 && (
             <button
               onClick={() => onToggle(null)}
