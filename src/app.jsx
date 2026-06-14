@@ -182,6 +182,14 @@ export function App() {
   function handleImport(notes) {
     setNotes(notes);
     setComposedPhonemes([]);
+    requestAnimationFrame(() => {
+      const wrap = document.querySelector('.piano-roll-wrap');
+      if (!wrap || notes.length === 0) return;
+      wrap.scrollLeft = 0;
+      const firstNote = notes.reduce((a, b) => a.startCell < b.startCell ? a : b);
+      const y = 22 + 1 + (37 - firstNote.pitch) * (22 + 1);
+      wrap.scrollTop = Math.max(0, y - 20);
+    });
   }
 
   function handleStop() {
