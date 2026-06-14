@@ -8,7 +8,10 @@
     "build": "vite build",
     "postinstall": "mkdir -p public && cp node_modules/@dectalk/dectalk/DECtalkMini.wasm public/DECtalkMini.wasm",
     "preview": "vite preview",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "lint": "biome check --write .",
+    "lint:check": "biome check .",
+    "format": "biome format --write .",
+    "format:check": "biome format ."
   },
   "keywords": [],
   "author": "",
@@ -26,6 +29,7 @@
     "preact": "^10.29.2"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.5.0",
     "@preact/preset-vite": "^2.10.5",
     "vite": "^8.0.16"
   }

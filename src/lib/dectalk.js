@@ -1,7 +1,7 @@
-if (typeof setImmediate === 'undefined') {
+if (typeof setImmediate === "undefined") {
   globalThis.setImmediate = (fn) => setTimeout(fn, 0);
 }
-if (typeof global === 'undefined') {
+if (typeof global === "undefined") {
   globalThis.global = { window: globalThis };
 }
 
@@ -11,7 +11,7 @@ let initPromise = null;
 export async function initDECtalk() {
   if (initPromise) return initPromise;
   initPromise = (async () => {
-    const DECtalk = (await import('@dectalk/dectalk')).default;
+    const DECtalk = (await import("@dectalk/dectalk")).default;
     tts = await DECtalk.create();
     return tts;
   })();
@@ -19,9 +19,9 @@ export async function initDECtalk() {
 }
 
 export function speak(text) {
-  if (!tts) throw new Error('DECtalk not initialized');
+  if (!tts) throw new Error("DECtalk not initialized");
   const mod = tts.module;
-  const result = mod.ccall('tts_speak', 'number', ['string', 'number'], [text, 1]);
+  const result = mod.ccall("tts_speak", "number", ["string", "number"], [text, 1]);
   if (result !== 0) throw new Error(`TTS speak failed: ${result}`);
   const bufferPtr = mod._tts_get_buffer();
   const bufferLength = mod._tts_get_buffer_length();

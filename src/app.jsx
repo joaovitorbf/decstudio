@@ -1,12 +1,12 @@
-import { useState, useEffect, useRef, useMemo } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { PhonemePalette } from "./components/PhonemePalette.jsx";
 import { PianoRoll } from "./components/PianoRoll.jsx";
 import { Transport } from "./components/Transport.jsx";
-import { initDECtalk, speak, reset } from "./lib/dectalk.js";
-import { playInt16Audio, stopAudio, getAudioContext, exportWav } from "./lib/audio.js";
-import { compileToDectalk, parseFromDectalk } from "./lib/compile.js";
+import { exportWav, getAudioContext, playInt16Audio, stopAudio } from "./lib/audio.js";
+import { compileToDectalk } from "./lib/compile.js";
+import { initDECtalk, reset, speak } from "./lib/dectalk.js";
 
-const STORAGE_KEY = 'decstudio-session';
+const STORAGE_KEY = "decstudio-session";
 
 function loadSession() {
   try {
@@ -19,7 +19,7 @@ function loadSession() {
       };
     }
   } catch (e) {
-    console.warn('Failed to load session:', e);
+    console.warn("Failed to load session:", e);
   }
   return { notes: [], composedPhonemes: [] };
 }
@@ -27,7 +27,7 @@ function loadSession() {
 export function App() {
   const [notes, setNotes] = useState(() => loadSession().notes);
   const [composedPhonemes, setComposedPhonemes] = useState(() => loadSession().composedPhonemes);
-  const currentPhoneme = composedPhonemes.join('');
+  const currentPhoneme = composedPhonemes.join("");
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playCell, setPlayCell] = useState(null);
@@ -35,20 +35,24 @@ export function App() {
   const [dismissedWarning, setDismissedWarning] = useState(false);
 
   useEffect(() => {
-    function check() { setIsMobile(window.innerWidth < 768); }
-    addEventListener('resize', check);
-    return () => removeEventListener('resize', check);
+    function check() {
+      setIsMobile(window.innerWidth < 768);
+    }
+    addEventListener("resize", check);
+    return () => removeEventListener("resize", check);
   }, []);
   const sourceRef = useRef(null);
   const previewSourceRef = useRef(null);
   const notesRef = useRef(notes);
-  const lastPreviewedRef = useRef('');
+  const lastPreviewedRef = useRef("");
   const rafRef = useRef(null);
   const playStartRef = useRef(0);
-  const gridCols = useMemo(() => Math.max(64, ...notes.map(n => n.startCell + n.duration + 6)), [notes]);
+  const gridCols = useMemo(() => Math.max(64, ...notes.map((n) => n.startCell + n.duration + 6)), [notes]);
   const compiledString = useMemo(() => compileToDectalk(notes, 150), [notes]);
 
-  useEffect(() => { notesRef.current = notes; }, [notes]);
+  useEffect(() => {
+    notesRef.current = notes;
+  }, [notes]);
 
   useEffect(() => {
     initDECtalk()
@@ -64,7 +68,7 @@ export function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, composedPhonemes }));
     } catch (e) {
-      console.warn('Failed to save session:', e);
+      console.warn("Failed to save session:", e);
     }
   }, [notes, composedPhonemes]);
 
@@ -73,7 +77,7 @@ export function App() {
       stopAudio(previewSourceRef.current);
       previewSourceRef.current = null;
     }
-    const phonemeStr = composedPhonemes.join('');
+    const phonemeStr = composedPhonemes.join("");
     if (composedPhonemes.length > 0 && isReady && !isPlaying && phonemeStr !== lastPreviewedRef.current) {
       lastPreviewedRef.current = phonemeStr;
       const previewText = `[:PHONE ON][${phonemeStr}<200,25>]`;
@@ -97,7 +101,7 @@ export function App() {
   }
 
   function playNote(note) {
-    if (note.phoneme === '_') return;
+    if (note.phoneme === "_") return;
     if (previewSourceRef.current) {
       stopAudio(previewSourceRef.current);
       previewSourceRef.current = null;
@@ -134,9 +138,7 @@ export function App() {
   }
 
   function toggleNote(pitch, startCell, duration = 1) {
-    const existingIdx = notes.findIndex(
-      (n) => n.pitch === pitch && n.startCell === startCell
-    );
+    const existingIdx = notes.findIndex((n) => n.pitch === pitch && n.startCell === startCell);
     if (existingIdx !== -1) {
       setNotes((prev) => prev.filter((_, i) => i !== existingIdx));
       return;
@@ -185,7 +187,7 @@ export function App() {
       source = playInt16Audio(samples, 11025);
       sourceRef.current = source;
 
-      const totalCells = notes.length > 0 ? Math.max(...notes.map(n => n.startCell + n.duration), 0) : 0;
+      const totalCells = notes.length > 0 ? Math.max(...notes.map((n) => n.startCell + n.duration), 0) : 0;
       const audioDurS = samples.length / 11025;
       const ctx = getAudioContext();
       playStartRef.current = ctx.currentTime;
@@ -196,7 +198,7 @@ export function App() {
           const elapsed = ctx.currentTime - playStartRef.current;
           const cell = Math.floor(Math.min(elapsed / audioDurS, 1) * totalCells);
           setPlayCell(cell);
-          const wrap = document.querySelector('.piano-roll-wrap');
+          const wrap = document.querySelector(".piano-roll-wrap");
           if (wrap) {
             const playheadX = 51 + cell * 29;
             const scrollTarget = playheadX - wrap.clientWidth / 4;
@@ -209,7 +211,9 @@ export function App() {
       }
       rafRef.current = requestAnimationFrame(updatePlayhead);
 
-      await new Promise((resolve) => { source.onended = resolve; });
+      await new Promise((resolve) => {
+        source.onended = resolve;
+      });
     } catch (e) {
       console.error("Playback error:", e);
     } finally {
@@ -226,10 +230,10 @@ export function App() {
     setNotes(notes);
     setComposedPhonemes([]);
     requestAnimationFrame(() => {
-      const wrap = document.querySelector('.piano-roll-wrap');
+      const wrap = document.querySelector(".piano-roll-wrap");
       if (!wrap || notes.length === 0) return;
       wrap.scrollLeft = 0;
-      const firstNote = notes.reduce((a, b) => a.startCell < b.startCell ? a : b);
+      const firstNote = notes.reduce((a, b) => (a.startCell < b.startCell ? a : b));
       const y = 22 + 1 + (37 - firstNote.pitch) * (22 + 1);
       wrap.scrollTop = Math.max(0, y - 20);
     });
@@ -248,15 +252,13 @@ export function App() {
 
   function handleExport() {
     if (!isReady) return;
-    const text = notes.length === 0
-      ? "No notes in piano roll."
-      : compileToDectalk(notes, 150);
+    const text = notes.length === 0 ? "No notes in piano roll." : compileToDectalk(notes, 150);
     const samples = speak(text);
     const blob = exportWav(samples, 11025);
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'decstudio-export.wav';
+    a.download = "decstudio-export.wav";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -268,7 +270,9 @@ export function App() {
       {isMobile && !dismissedWarning && (
         <div class="mobile-warning">
           <span>This website was made for desktop. The experience on mobile will be limited.</span>
-          <button class="btn btn-sm" onClick={() => setDismissedWarning(true)}>×</button>
+          <button type="button" class="btn btn-sm" onClick={() => setDismissedWarning(true)}>
+            ×
+          </button>
         </div>
       )}
       <header class="app-header">

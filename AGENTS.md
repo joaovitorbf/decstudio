@@ -5,9 +5,13 @@ A horizontal piano roll editor for DECtalk singing. Place phonemes as notes on a
 ## Quick start
 
 ```bash
-pnpm dev      # dev server at http://localhost:5173
-pnpm build    # production build to dist/
-pnpm preview  # preview production build
+pnpm dev         # dev server at http://localhost:5173
+pnpm build       # production build to dist/
+pnpm preview     # preview production build
+pnpm lint        # lint + format with biome (auto-fix)
+pnpm lint:check  # check only, no writes
+pnpm format      # format with biome (auto-fix)
+pnpm format:check  # check formatting only
 ```
 
 ## Styling / theme
@@ -175,9 +179,17 @@ The `handlePlay` `finally` block guards against stale `onended` callbacks from a
 - During playback, the `.piano-roll-wrap` container auto-scrolls horizontally to keep the playhead at roughly 25% from the left edge of the viewport
 - Scroll is updated in the same rAF loop as `playCell`, with a 10px threshold to avoid jitter
 
+## Linting (Biome)
+
+- Biome is configured with `preset: "recommended"` — do **not** disable rules to silence warnings.
+- Fix lint issues at the source (e.g., add `role` attrs, use semantic elements, restructure CSS) rather than turning rules off in `biome.json`.
+- Only suppress a rule when rules genuinely contradict each other for a legitimate UI pattern (e.g., `useSemanticElements` suggests `<table>` for `role="grid"`, but `noNoninteractiveElementToInteractiveRole` rejects `role="grid"` on `<table>` — and the piano roll uses CSS Grid layout, not tabular data). Such exceptions must be documented in `biome.json` with a comment explaining the reasoning.
+- Run `pnpm lint` before committing to auto-fix what's fixable.
+
 ## Commit conventions
 
 - All commits must follow [Conventional Commits](https://www.conventionalcommits.org/) format: `type(scope): description`
 - Commits must be title-only (no body/description), e.g. `feat(compile): add support for ties`
 - Common types: `feat`, `fix`, `refactor`, `chore`, `docs`, `style`, `test`
+- NEVER add a body/description to a commit. Title only.
 

@@ -1,4 +1,4 @@
-import { PHONEME_GROUPS, parsePhonemes } from '../lib/phonemes.js';
+import { PHONEME_GROUPS, parsePhonemes } from "../lib/phonemes.js";
 
 export function PhonemePalette({ composed, onToggle, onComposedChange }) {
   const counts = {};
@@ -6,7 +6,7 @@ export function PhonemePalette({ composed, onToggle, onComposedChange }) {
     counts[ph] = (counts[ph] || 0) + 1;
   }
 
-  const composedStr = composed.join('');
+  const composedStr = composed.join("");
 
   function handleInput(e) {
     const parsed = parsePhonemes(e.target.value);
@@ -25,15 +25,18 @@ export function PhonemePalette({ composed, onToggle, onComposedChange }) {
             {group.phonemes.map((ph) => {
               const c = counts[ph] || 0;
               return (
-                <button key={ph} class={'btn btn-sm' + (c ? ' active' : '')} onClick={() => onToggle(ph)}>
-                  {ph}{c > 0 ? ` x${c}` : ''}
+                <button key={ph} type="button" class={`btn btn-sm${c ? " active" : ""}`} onClick={() => onToggle(ph)}>
+                  {ph}
+                  {c > 0 ? ` x${c}` : ""}
                 </button>
               );
             })}
           </div>
         ))}
-        <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span class="palette-label" style={{ marginRight: 0 }}>Composed</span>
+        <div style={{ marginTop: "6px", display: "flex", alignItems: "center", gap: "8px" }}>
+          <span class="palette-label" style={{ marginRight: 0 }}>
+            Composed
+          </span>
           <input
             type="text"
             value={composedStr}
@@ -42,10 +45,7 @@ export function PhonemePalette({ composed, onToggle, onComposedChange }) {
             class="composed-input"
           />
           {composed.length > 0 && (
-            <button
-              onClick={() => onToggle(null)}
-              class="btn btn-sm btn-danger"
-            >
+            <button type="button" onClick={() => onToggle(null)} class="btn btn-sm btn-danger">
               Clear
             </button>
           )}

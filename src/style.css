@@ -1,8 +1,17 @@
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-html { background: #b09870; }
+html {
+  background: #b09870;
+}
 
-html, body { height: 100%; }
+html,
+body {
+  height: 100%;
+}
 
 body {
   margin: 0;
@@ -61,50 +70,6 @@ body {
   flex-shrink: 0;
 }
 
-/* --- Mobile warning --- */
-.mobile-warning {
-  background: #cc8800;
-  color: #fff;
-  text-align: center;
-  padding: 8px 12px;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-.mobile-warning .btn {
-  flex-shrink: 0;
-  font-weight: bold;
-  font-size: 16px;
-  line-height: 1;
-  padding: 0 6px;
-}
-
-@media (max-width: 767px) {
-  body { padding: 6px; }
-  .app { max-width: 100vw; height: calc(100dvh - 12px); }
-  .app-body { padding: 6px; }
-  .app-body > hr { margin: 6px 0; }
-  .section { margin-bottom: 6px; }
-  .section-body { padding: 4px; }
-  .app-header { padding: 6px 10px; }
-  .app-header h1 { font-size: 15px; }
-
-  .transport-controls { flex-wrap: wrap; }
-  .transport-controls .btn { font-size: 12px; padding: 4px 8px; }
-  .transport-controls select { margin-left: 0 !important; font-size: 11px; }
-  .transport-controls .status { margin-left: 0 !important; }
-  .compiled-textarea { font-size: 11px; }
-
-  .palette-label { min-width: 50px; font-size: 10px; }
-  .palette-group .btn { font-size: 11px; padding: 1px 5px; }
-  .composed-input { font-size: 13px; min-width: 60px; }
-
-  .piano-roll-wrap { font-size: 0; }
-}
-
 /* --- Classic 3D button --- */
 .btn {
   display: inline-block;
@@ -121,7 +86,8 @@ body {
   line-height: 1.2;
 }
 
-.btn:active, .btn.active {
+.btn:active,
+.btn.active {
   border: 2px inset #fff;
   border-color: #7a6a50 #fff #fff #7a6a50;
 }
@@ -151,6 +117,104 @@ body {
 .btn-sm {
   padding: 2px 8px;
   font-size: 11px;
+}
+
+/* --- Mobile warning --- */
+.mobile-warning {
+  background: #cc8800;
+  color: #fff;
+  text-align: center;
+  padding: 8px 12px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.mobile-warning .btn {
+  flex-shrink: 0;
+  font-weight: bold;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 6px;
+}
+
+/* --- Status --- */
+.status {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+}
+
+.status-ready {
+  color: #4a7a2a;
+}
+
+.status-notready {
+  color: #aa3333;
+}
+
+@media (max-width: 767px) {
+  body {
+    padding: 6px;
+  }
+  .app {
+    max-width: 100vw;
+    height: calc(100dvh - 12px);
+  }
+  .app-body {
+    padding: 6px;
+  }
+  .app-body > hr {
+    margin: 6px 0;
+  }
+  .section {
+    margin-bottom: 6px;
+  }
+  .section-body {
+    padding: 4px;
+  }
+  .app-header {
+    padding: 6px 10px;
+  }
+  .app-header h1 {
+    font-size: 15px;
+  }
+
+  .transport-controls {
+    flex-wrap: wrap;
+  }
+  .transport-controls .btn {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  .transport-controls select {
+    margin-left: 0;
+    font-size: 11px;
+  }
+  .transport-controls .status {
+    margin-left: 0;
+  }
+  .compiled-textarea {
+    font-size: 11px;
+  }
+
+  .palette-label {
+    min-width: 50px;
+    font-size: 10px;
+  }
+  .palette-group .btn {
+    font-size: 11px;
+    padding: 1px 5px;
+  }
+  .composed-input {
+    font-size: 13px;
+    min-width: 60px;
+  }
+
+  .piano-roll-wrap {
+    font-size: 0;
+  }
 }
 
 /* --- Section box --- */
@@ -212,20 +276,6 @@ body {
 
 .composed-input:focus {
   border-color: #6b3a2a #a09070 #a09070 #6b3a2a;
-}
-
-/* --- Status --- */
-.status {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 12px;
-}
-
-.status-ready {
-  color: #4a7a2a;
-}
-
-.status-notready {
-  color: #aa3333;
 }
 
 /* --- Compiled string --- */
@@ -359,10 +409,10 @@ body {
 
 .resize-handle-left {
   left: 0;
-  border-right: 1px solid rgba(0,0,0,0.3);
+  border-right: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 .resize-handle-right {
   right: 0;
-  border-left: 1px solid rgba(0,0,0,0.3);
+  border-left: 1px solid rgba(0, 0, 0, 0.3);
 }

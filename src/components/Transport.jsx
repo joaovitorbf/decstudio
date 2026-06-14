@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'preact/hooks';
-import { parseFromDectalk } from '../lib/compile.js';
-import songs from '../lib/songs.json';
+import { useEffect, useState } from "preact/hooks";
+import { parseFromDectalk } from "../lib/compile.js";
+import songs from "../lib/songs.json";
 
 export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, onImportNotes, onExport }) {
   const [editValue, setEditValue] = useState(compiledString);
@@ -32,11 +32,11 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
     } catch (err) {
       setImportError(err.message);
     }
-    e.target.value = '';
+    e.target.value = "";
   }
 
   function handleKeyDown(e) {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
       handleImport();
     }
   }
@@ -45,37 +45,35 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
     <div class="section">
       <div class="section-title">Transport</div>
       <div class="section-body">
-        <div class="transport-controls" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '6px' }}>
-          <button
-            onClick={onPlay}
-            disabled={!isReady || isPlaying}
-            class="btn btn-primary"
-          >
-            {isPlaying ? 'Playing...' : 'Play'}
+        <div
+          class="transport-controls"
+          style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "6px" }}
+        >
+          <button type="button" onClick={onPlay} disabled={!isReady || isPlaying} class="btn btn-primary">
+            {isPlaying ? "Playing..." : "Play"}
           </button>
-          <button
-            onClick={onStop}
-            disabled={!isPlaying}
-            class="btn btn-danger"
-          >
+          <button type="button" onClick={onStop} disabled={!isPlaying} class="btn btn-danger">
             Stop
           </button>
           <button
+            type="button"
             onClick={onExport}
             disabled={!isReady || isPlaying}
             class="btn btn-sm"
-            style={{ marginLeft: '8px' }}
+            style={{ marginLeft: "8px" }}
           >
             Export WAV
           </button>
-          <select class="song-select" onChange={handleSongSelect} style={{ marginLeft: '12px' }}>
+          <select class="song-select" onChange={handleSongSelect} style={{ marginLeft: "12px" }}>
             <option value="">Song examples...</option>
             {songs.map((s) => (
-              <option key={s.name} value={s.data}>{s.name}</option>
+              <option key={s.name} value={s.data}>
+                {s.name}
+              </option>
             ))}
           </select>
-          <span class={'status ' + (isReady ? 'status-ready' : 'status-notready')} style={{ marginLeft: '12px' }}>
-            {isReady ? 'DECtalk ready' : 'Initializing DECtalk...'}
+          <span class={`status ${isReady ? "status-ready" : "status-notready"}`} style={{ marginLeft: "12px" }}>
+            {isReady ? "DECtalk ready" : "Initializing DECtalk..."}
           </span>
         </div>
         <div>
@@ -88,14 +86,14 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
             spellcheck={false}
             placeholder="[:PHONE ON][...]"
           />
-          <div style={{ display: 'flex', gap: '8px', marginTop: '4px', alignItems: 'center' }}>
-            <button class="btn btn-sm" onClick={handleImport}>
+          <div style={{ display: "flex", gap: "8px", marginTop: "4px", alignItems: "center" }}>
+            <button type="button" class="btn btn-sm" onClick={handleImport}>
               Import
             </button>
-            <span style={{ fontSize: '11px', color: '#666' }}>
+            <span style={{ fontSize: "11px", color: "#666" }}>
               Edit string, then click Import or press Ctrl+Enter to load
             </span>
-            {importError && <span style={{ fontSize: '11px', color: '#a33' }}>Error: {importError}</span>}
+            {importError && <span style={{ fontSize: "11px", color: "#a33" }}>Error: {importError}</span>}
           </div>
         </div>
       </div>
