@@ -34,7 +34,7 @@ export function parseFromDectalk(str, bpm = 150) {
   if (!str.endsWith(']')) {
     str += ']';
   }
-  const inner = str.slice(prefix.length, -1);
+  const inner = str.slice(prefix.length, -1).replace(/[[\]]/g, '');
   const segmentRe = /([a-z_]+)(?:<(\d+)(?:,(\d+))?>)?/g;
   const notes = [];
   let currentCell = 0;

@@ -69,6 +69,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - `parseFromDectalk(str)` reverses the compile output back into `Note[]`
   - Auto-prepends `[:PHONE ON][` and appends `]` if missing (handles popular song dumps)
   - Input is lowercased before parsing (case-insensitive)
+  - Strips `[` and `]` delimiters from inner content, supporting multiple bracketed groups (e.g. `[...][...]`)
   - Segments with pitch (`phoneme<dur,pitch>` or `_<dur,pitch>`) become note objects
   - Phonemes without pitch (`phoneme<dur>` or bare `phoneme`) inherit the last known pitch (default 25 / C4)
   - Auto-inserted `_<dur>` (no pitch) advances the time cursor without creating a note
@@ -82,6 +83,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Defines `PHONEME_GROUPS`, `ALL_PHONEMES`, `SORTED_PHONEMES`, and `parsePhonemes`
 - Imported by both `PhonemePalette.jsx` and `compile.js` to keep the phoneme list in one place
 - `parsePhonemes` does greedy left-to-right matching (longer phonemes first, e.g. `sh` before `s`), returns `null` on invalid input
+- Phoneme list reflects the full US English DECtalk phoneme set from the [official reference](https://dectalk.github.io/dectalk/idh_ref_3_phonemic_symbols_2.htm). `hv` is excluded (not a valid DECtalk phoneme).
 
 ## Phoneme text input (`src/components/PhonemePalette.jsx`)
 - The composed display is a controlled `<input>` instead of a clickable button
