@@ -160,7 +160,16 @@ export function App() {
         if (!sourceRef.current) return;
         if (totalCells > 0 && audioDurS > 0) {
           const elapsed = ctx.currentTime - playStartRef.current;
-          setPlayCell(Math.floor(Math.min(elapsed / audioDurS, 1) * totalCells));
+          const cell = Math.floor(Math.min(elapsed / audioDurS, 1) * totalCells);
+          setPlayCell(cell);
+          const wrap = document.querySelector('.piano-roll-wrap');
+          if (wrap) {
+            const playheadX = 51 + cell * 29;
+            const scrollTarget = playheadX - wrap.clientWidth / 4;
+            if (Math.abs(wrap.scrollLeft - scrollTarget) > 10) {
+              wrap.scrollLeft = scrollTarget;
+            }
+          }
         }
         rafRef.current = requestAnimationFrame(updatePlayhead);
       }

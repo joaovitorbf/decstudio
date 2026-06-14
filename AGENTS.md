@@ -164,3 +164,7 @@ The `handlePlay` `finally` block guards against stale `onended` callbacks from a
 - A `useEffect` cleanup calls `cancelAnimationFrame(rafRef.current)` on component unmount
 - `playCell` uses `Math.floor` to avoid sub-pixel layout passes
 
+### Playhead auto-scroll
+- During playback, the `.piano-roll-wrap` container auto-scrolls horizontally to keep the playhead at roughly 25% from the left edge of the viewport
+- Scroll is updated in the same rAF loop as `playCell`, with a 10px threshold to avoid jitter
+
