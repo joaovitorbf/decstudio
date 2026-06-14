@@ -1,6 +1,6 @@
 import { parsePhonemes } from './phonemes.js';
 
-export function compileToDectalk(notes, bpm = 120) {
+export function compileToDectalk(notes, bpm = 150) {
   const cellMs = 60000 / bpm / 4;
   const sorted = [...notes].sort((a, b) => a.startCell - b.startCell || a.pitch - b.pitch);
 
@@ -24,7 +24,7 @@ export function compileToDectalk(notes, bpm = 120) {
   return `[:PHONE ON][${parts.join('')}]`;
 }
 
-export function parseFromDectalk(str, bpm = 120) {
+export function parseFromDectalk(str, bpm = 150) {
   const cellMs = 60000 / bpm / 4;
   str = str.toLowerCase();
   const prefix = '[:phone on][';

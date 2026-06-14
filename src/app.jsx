@@ -20,7 +20,7 @@ export function App() {
   const rafRef = useRef(null);
   const playStartRef = useRef(0);
   const gridCols = useMemo(() => Math.max(64, ...notes.map(n => n.startCell + n.duration + 6)), [notes]);
-  const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
+  const compiledString = useMemo(() => compileToDectalk(notes, 150), [notes]);
 
   useEffect(() => { notesRef.current = notes; }, [notes]);
 
@@ -140,7 +140,7 @@ export function App() {
       if (notes.length === 0) {
         samples = speak("Hello world!");
       } else {
-        const text = compileToDectalk(notes, 120);
+        const text = compileToDectalk(notes, 150);
         samples = speak(text);
       }
       const source = playInt16Audio(samples, 11025);

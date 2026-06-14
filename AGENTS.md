@@ -61,7 +61,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - `getAudioContext()` is exported for external access to `AudioContext.currentTime` (used by playhead tracking)
 
 ## Compile engine (`src/lib/compile.js`)
-- Both functions default to 120 BPM (125ms per cell). `compileToDectalk` is called with explicit 120 in `app.jsx`; `parseFromDectalk` also defaults to 120 for round-trip consistency.
+- Both functions default to 150 BPM (100ms per cell). `compileToDectalk` is called with explicit 150 in `app.jsx`; `parseFromDectalk` also defaults to 150 for round-trip consistency.
 - Sorts notes by `startCell`, then pitch
 - `compileToDectalk(notes)` generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...]`
 - Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, based on actual time difference) — no pitch on auto-gaps
@@ -112,7 +112,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Time columns are dynamic: starts at 64, auto-extends when a note occupies the last 5 columns (keeps a 6-column buffer). Grid width derived reactively from notes in `app.jsx` via `gridCols = Math.max(64, ...max(startCell + duration)) + 6`.
 - All drag/resize/move handlers query `document.querySelector('[data-grid]').getBoundingClientRect()` fresh on each mousemove (no cached rect) to stay correct during auto-scroll.
 - Auto-scroll: `autoScrollX` in `PianoRoll.jsx` scrolls the `.piano-roll-wrap` horizontally when the mouse is within 40px of its edge, with speed proportional to proximity. Runs in all three `onMove` handlers (drag, resize-left, resize-right).
-- Default 120 BPM → cell = 125ms
+- Default 150 BPM → cell = 100ms
 - Single row is 1 cell wide (duration=1). Click to place, click again to remove.
 
 ## Syllable composer (`src/components/PhonemePalette.jsx`)
