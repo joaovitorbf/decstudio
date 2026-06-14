@@ -59,6 +59,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - `AudioContext` created lazily on first play (handles autoplay policy)
 - `stopAudio()` calls `source.stop()` to abort playback
 - `getAudioContext()` is exported for external access to `AudioContext.currentTime` (used by playhead tracking)
+- `exportWav(samples, sampleRate)` converts `Int16Array` samples to a WAV `Blob` for download
 
 ## Compile engine (`src/lib/compile.js`)
 - Both functions default to 150 BPM (100ms per cell). `compileToDectalk` is called with explicit 150 in `app.jsx`; `parseFromDectalk` also defaults to 150 for round-trip consistency.

@@ -3,7 +3,7 @@ import { PhonemePalette } from "./components/PhonemePalette.jsx";
 import { PianoRoll } from "./components/PianoRoll.jsx";
 import { Transport } from "./components/Transport.jsx";
 import { initDECtalk, speak, reset } from "./lib/dectalk.js";
-import { playInt16Audio, stopAudio, getAudioContext } from "./lib/audio.js";
+import { playInt16Audio, stopAudio, getAudioContext, exportWav } from "./lib/audio.js";
 import { compileToDectalk, parseFromDectalk } from "./lib/compile.js";
 
 export function App() {
@@ -143,7 +143,7 @@ export function App() {
     try {
       let samples;
       if (notes.length === 0) {
-        samples = speak("Hello world!");
+        samples = speak("No notes in piano roll.");
       } else {
         const text = compileToDectalk(notes, 150);
         samples = speak(text);
@@ -195,6 +195,23 @@ export function App() {
     setIsPlaying(false);
   }
 
+  function handleExport() {
+    if (!isReady) return;
+    const text = notes.length === 0
+      ? "No notes in piano roll."
+      : compileToDectalk(notes, 150);
+    const samples = speak(text);
+    const blob = exportWav(samples, 11025);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'decstudio-export.wav';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div class="app">
       <header class="app-header">
@@ -205,6 +222,7 @@ export function App() {
         <Transport
           onPlay={handlePlay}
           onStop={handleStop}
+          onExport={handleExport}
           isPlaying={isPlaying}
           isReady={isReady}
           compiledString={compiledString}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import { parseFromDectalk } from '../lib/compile.js';
 
-export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, onImportNotes }) {
+export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, onImportNotes, onExport }) {
   const [editValue, setEditValue] = useState(compiledString);
   const [importError, setImportError] = useState(null);
 
@@ -44,6 +44,14 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
             class="btn btn-danger"
           >
             Stop
+          </button>
+          <button
+            onClick={onExport}
+            disabled={!isReady || isPlaying}
+            class="btn btn-sm"
+            style={{ marginLeft: '8px' }}
+          >
+            Export WAV
           </button>
           <span class={'status ' + (isReady ? 'status-ready' : 'status-notready')} style={{ marginLeft: '12px' }}>
             {isReady ? 'DECtalk ready' : 'Initializing DECtalk...'}
