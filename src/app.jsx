@@ -4,7 +4,7 @@ import { PianoRoll } from "./components/PianoRoll.jsx";
 import { Transport } from "./components/Transport.jsx";
 import { initDECtalk, speak, reset } from "./lib/dectalk.js";
 import { playInt16Audio, stopAudio } from "./lib/audio.js";
-import { compileToDectalk } from "./lib/compile.js";
+import { compileToDectalk, parseFromDectalk } from "./lib/compile.js";
 
 export function App() {
   const [notes, setNotes] = useState([]);
@@ -150,6 +150,11 @@ export function App() {
     }
   }
 
+  function handleImport(notes) {
+    setNotes(notes);
+    setComposedPhonemes([]);
+  }
+
   function handleStop() {
     if (sourceRef.current) {
       stopAudio(sourceRef.current);
@@ -172,6 +177,7 @@ export function App() {
           isPlaying={isPlaying}
           isReady={isReady}
           compiledString={compiledString}
+          onImportNotes={handleImport}
         />
         <hr />
         <PianoRoll

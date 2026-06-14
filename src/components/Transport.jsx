@@ -1,5 +1,31 @@
-export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString }) {
-  const displayString = compiledString;
+import { useState, useEffect } from 'preact/hooks';
+import { parseFromDectalk } from '../lib/compile.js';
+
+export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, onImportNotes }) {
+  const [editValue, setEditValue] = useState(compiledString);
+  const [importError, setImportError] = useState(null);
+
+  useEffect(() => {
+    setEditValue(compiledString);
+  }, [compiledString]);
+
+  function handleImport() {
+    try {
+      const notes = parseFromDectalk(editValue);
+      onImportNotes(notes);
+      setImportError(null);
+    } catch (e) {
+      setImportError(e.message);
+      setEditValue(compiledString);
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      handleImport();
+    }
+  }
+
   return (
     <div class="section">
       <div class="section-title">Transport</div>
@@ -23,8 +49,25 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString }
             {isReady ? 'DECtalk ready' : 'Initializing DECtalk...'}
           </span>
         </div>
-        <div class="compiled-box">
-          {displayString || <span class="compiled-placeholder">No notes — will speak "Hello world!"</span>}
+        <div>
+          <textarea
+            class="compiled-box compiled-textarea"
+            value={editValue}
+            onInput={(e) => setEditValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={3}
+            spellcheck={false}
+            placeholder="[:PHONE ON][...]"
+          />
+          <div style={{ display: 'flex', gap: '8px', marginTop: '4px', alignItems: 'center' }}>
+            <button class="btn btn-sm" onClick={handleImport}>
+              Import
+            </button>
+            <span style={{ fontSize: '11px', color: '#666' }}>
+              Edit string, then click Import or press Ctrl+Enter to load
+            </span>
+            {importError && <span style={{ fontSize: '11px', color: '#a33' }}>Error: {importError}</span>}
+          </div>
         </div>
       </div>
     </div>

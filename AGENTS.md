@@ -26,11 +26,12 @@ src/
   components/
     PhonemePalette.jsx      — syllable composer: multi-select phonemes concatenated into one note
     PianoRoll.jsx           — 37-row × 64-col grid, click to place/remove
-    Transport.jsx           — play/stop buttons, DECtalk ready indicator, compiled string display
+    Transport.jsx           — play/stop buttons, DECtalk ready indicator, editable compiled string
   lib/
     dectalk.js              — DECtalk init/speak/reset wrapper
     audio.js                — Web Audio API playback (Int16Array → AudioBuffer)
-    compile.js              — Note[] → DECtalk phoneme string
+    phonemes.js             — shared phoneme list and parsePhonemes validator
+    compile.js              — Note[] ↔ DECtalk phoneme string (compile + parse)
 public/
   DECtalkMini.wasm          — copied from node_modules/@dectalk/dectalk
 ```
@@ -60,9 +61,20 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 
 ## Compile engine (`src/lib/compile.js`)
 - Sorts notes by `startCell`, then pitch
-- Generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...]`
-- Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, based on actual time difference)
-- Silence phonemes (`_`) are output as `_<dur>` (no pitch, prevents pitch glide)
+- `compileToDectalk(notes)` generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...]`
+- Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, based on actual time difference) — no pitch on auto-gaps
+- Silence phonemes (`_`) include pitch: `_<dur,pitch>` (distinguishes from auto-inserted gaps)
+- `parseFromDectalk(str)` reverses the compile output back into `Note[]`
+  - Segments with pitch (`phoneme<dur,pitch>` or `_<dur,pitch>`) become note objects
+  - Auto-inserted `_<dur>` (no pitch) advances the time cursor without creating a note
+  - Phonemes are validated via `parsePhonemes` from `phonemes.js`; invalid phonemes throw
+  - Note IDs are regenerated on import (deterministic content, random suffixes)
+- The compiled string is fully reversible: copy the string to save, paste + import to reload
+
+## Shared phoneme data (`src/lib/phonemes.js`)
+- Defines `PHONEME_GROUPS`, `ALL_PHONEMES`, `SORTED_PHONEMES`, and `parsePhonemes`
+- Imported by both `PhonemePalette.jsx` and `compile.js` to keep the phoneme list in one place
+- `parsePhonemes` does greedy left-to-right matching (longer phonemes first, e.g. `sh` before `s`), returns `null` on invalid input
 
 ## Phoneme text input (`src/components/PhonemePalette.jsx`)
 - The composed display is a controlled `<input>` instead of a clickable button
@@ -76,10 +88,11 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 
 ## Compiled string display
 - `Transport` receives a `compiledString` prop computed via `useMemo` in `App`
-- Shows the live DECtalk phoneme string in a monospace box below the controls
+- Shows the live DECtalk phoneme string in an editable monospace `<textarea>` below the controls
+- Click **Import** or press **Ctrl+Enter** to parse the string and reconstruct the grid
+- Invalid strings (bad format, invalid phonemes) show an error and revert to the last valid state
 - The `[:PHONE ON]` command prefix is shown faithfully in the display string, matching what gets sent to DECtalk on play
 - Updates automatically as notes are added, removed, or modified
-- Displays a placeholder when no notes are placed
 
 ## Note overlap constraints (`src/app.jsx`)
 - No two notes may overlap in time, regardless of pitch/row
