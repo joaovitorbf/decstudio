@@ -13,6 +13,8 @@ export function App() {
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const sourceRef = useRef(null);
+  const previewSourceRef = useRef(null);
+  const prevComposedLengthRef = useRef(0);
   const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
 
   useEffect(() => {
@@ -20,6 +22,30 @@ export function App() {
       .then(() => setIsReady(true))
       .catch((e) => console.error("DECtalk init failed:", e));
   }, []);
+
+  useEffect(() => {
+    if (previewSourceRef.current) {
+      stopAudio(previewSourceRef.current);
+      previewSourceRef.current = null;
+    }
+    if (composedPhonemes.length > prevComposedLengthRef.current && composedPhonemes.length > 0 && isReady && !isPlaying) {
+      const phonemeStr = composedPhonemes.join('');
+      const previewText = `[:PHONE ON][${phonemeStr}<200,25>].`;
+      try {
+        const samples = speak(previewText);
+        const source = playInt16Audio(samples, 11025);
+        previewSourceRef.current = source;
+        source.onended = () => {
+          if (previewSourceRef.current === source) {
+            previewSourceRef.current = null;
+          }
+        };
+      } catch (e) {
+        console.error("Preview playback error:", e);
+      }
+    }
+    prevComposedLengthRef.current = composedPhonemes.length;
+  }, [composedPhonemes, isReady, isPlaying]);
 
   function overlaps(a, b) {
     return a.startCell < b.startCell + b.duration && a.startCell + a.duration > b.startCell;

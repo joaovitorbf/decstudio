@@ -82,3 +82,9 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - The composed string is used as the `phoneme` field when placing new notes on the grid
 - DECtalk's greedy phoneme parser concatenates them within a single `<dur,pitch>` envelope (see `SINGING.md` §4)
 
+## Phoneme preview (`src/app.jsx`)
+- Each time a phoneme is added via the palette, a preview is synthesized and played at pitch 25 (C4) with 200ms duration
+- Uses `speak()` to generate audio synchronously, then plays via `playInt16Audio()`; previous preview is stopped before starting a new one
+- Preview is skipped during main playback (`isPlaying`) or before DECtalk is ready (`isReady`)
+- Tracked via `previewSourceRef` and `prevComposedLengthRef`; the `onended` handler guards against stale source references
+
