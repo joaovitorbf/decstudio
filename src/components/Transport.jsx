@@ -45,7 +45,7 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
     <div class="section">
       <div class="section-title">Transport</div>
       <div class="section-body">
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '6px' }}>
+        <div class="transport-controls" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '6px' }}>
           <button
             onClick={onPlay}
             disabled={!isReady || isPlaying}

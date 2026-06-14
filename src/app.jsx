@@ -13,6 +13,14 @@ export function App() {
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playCell, setPlayCell] = useState(null);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [dismissedWarning, setDismissedWarning] = useState(false);
+
+  useEffect(() => {
+    function check() { setIsMobile(window.innerWidth < 768); }
+    addEventListener('resize', check);
+    return () => removeEventListener('resize', check);
+  }, []);
   const sourceRef = useRef(null);
   const previewSourceRef = useRef(null);
   const notesRef = useRef(notes);
@@ -231,6 +239,12 @@ export function App() {
 
   return (
     <div class="app">
+      {isMobile && !dismissedWarning && (
+        <div class="mobile-warning">
+          <span>This website was made for desktop. The experience on mobile will be limited.</span>
+          <button class="btn btn-sm" onClick={() => setDismissedWarning(true)}>×</button>
+        </div>
+      )}
       <header class="app-header">
         <h1>decstudio</h1>
       </header>

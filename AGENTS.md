@@ -16,6 +16,7 @@ pnpm preview  # preview production build
 - `.app` uses `display: flex; flex-direction: column; height: calc(100dvh - 40px)` so the page fills the viewport vertically; the piano roll section expands to fill remaining space and scrolls internally
 - `.piano-section` gets `flex: 1` via a dedicated CSS class on the PianoRoll wrapper
 - Buttons use `.btn` base class with modifiers `.btn-primary`, `.btn-danger`, `.btn-sm`
+- Mobile layout: `@media (max-width: 767px)` media query in `style.css` tightens spacing, allows transport controls to wrap, and reduces font sizes. A dismissable `.mobile-warning` banner (amber) appears on small screens. Detection via `window.innerWidth < 768` in `app.jsx`.
 
 ## Project structure
 
