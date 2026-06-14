@@ -95,6 +95,11 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Phoneme buttons still append to the composition and their `×N` counts reflect whatever is in the text input
 - Clear button resets the input entirely
 
+## Session persistence (`src/app.jsx`)
+- Notes and composed phonemes are saved to `localStorage` under key `'decstudio-session'` whenever they change
+- On page load, `useState` initializers restore the last saved session; corrupted/invalid data is silently discarded
+- `loadSession()` validates both `notes` (must be array) and `composedPhonemes` (must be array) before returning
+
 ## Note placement requires phoneme (`src/app.jsx`)
 - `toggleNote` rejects placement when no valid phoneme is composed (`if (!currentPhoneme) return;`) instead of defaulting to `_` (silence)
 

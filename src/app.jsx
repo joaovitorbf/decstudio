@@ -6,9 +6,27 @@ import { initDECtalk, speak, reset } from "./lib/dectalk.js";
 import { playInt16Audio, stopAudio, getAudioContext, exportWav } from "./lib/audio.js";
 import { compileToDectalk, parseFromDectalk } from "./lib/compile.js";
 
+const STORAGE_KEY = 'decstudio-session';
+
+function loadSession() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) {
+      const parsed = JSON.parse(data);
+      return {
+        notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+        composedPhonemes: Array.isArray(parsed.composedPhonemes) ? parsed.composedPhonemes : [],
+      };
+    }
+  } catch (e) {
+    console.warn('Failed to load session:', e);
+  }
+  return { notes: [], composedPhonemes: [] };
+}
+
 export function App() {
-  const [notes, setNotes] = useState([]);
-  const [composedPhonemes, setComposedPhonemes] = useState([]);
+  const [notes, setNotes] = useState(() => loadSession().notes);
+  const [composedPhonemes, setComposedPhonemes] = useState(() => loadSession().composedPhonemes);
   const currentPhoneme = composedPhonemes.join('');
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -41,6 +59,14 @@ export function App() {
   useEffect(() => {
     return () => cancelAnimationFrame(rafRef.current);
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, composedPhonemes }));
+    } catch (e) {
+      console.warn('Failed to save session:', e);
+    }
+  }, [notes, composedPhonemes]);
 
   useEffect(() => {
     if (previewSourceRef.current) {
