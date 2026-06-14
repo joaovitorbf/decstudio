@@ -3,7 +3,7 @@ import { PhonemePalette } from "./components/PhonemePalette.jsx";
 import { PianoRoll } from "./components/PianoRoll.jsx";
 import { Transport } from "./components/Transport.jsx";
 import { initDECtalk, speak, reset } from "./lib/dectalk.js";
-import { playInt16Audio, stopAudio } from "./lib/audio.js";
+import { playInt16Audio, stopAudio, getAudioContext } from "./lib/audio.js";
 import { compileToDectalk, parseFromDectalk } from "./lib/compile.js";
 
 export function App() {
@@ -12,10 +12,13 @@ export function App() {
   const currentPhoneme = composedPhonemes.join('');
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playCell, setPlayCell] = useState(null);
   const sourceRef = useRef(null);
   const previewSourceRef = useRef(null);
   const notesRef = useRef(notes);
   const lastPreviewedRef = useRef('');
+  const rafRef = useRef(null);
+  const playStartRef = useRef(0);
   const gridCols = useMemo(() => Math.max(64, ...notes.map(n => n.startCell + n.duration + 6)), [notes]);
   const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
 
@@ -142,12 +145,30 @@ export function App() {
       }
       const source = playInt16Audio(samples, 11025);
       sourceRef.current = source;
+
+      const totalCells = notes.length > 0 ? Math.max(...notes.map(n => n.startCell + n.duration), 0) : 0;
+      const audioDurS = samples.length / 11025;
+      const ctx = getAudioContext();
+      playStartRef.current = ctx.currentTime;
+
+      function updatePlayhead() {
+        if (!sourceRef.current) return;
+        if (totalCells > 0 && audioDurS > 0) {
+          const elapsed = ctx.currentTime - playStartRef.current;
+          setPlayCell(Math.min(elapsed / audioDurS, 1) * totalCells);
+        }
+        rafRef.current = requestAnimationFrame(updatePlayhead);
+      }
+      rafRef.current = requestAnimationFrame(updatePlayhead);
+
       await new Promise((resolve) => { source.onended = resolve; });
     } catch (e) {
       console.error("Playback error:", e);
     } finally {
       setIsPlaying(false);
       sourceRef.current = null;
+      cancelAnimationFrame(rafRef.current);
+      setPlayCell(null);
     }
   }
 
@@ -157,6 +178,8 @@ export function App() {
   }
 
   function handleStop() {
+    cancelAnimationFrame(rafRef.current);
+    setPlayCell(null);
     if (sourceRef.current) {
       stopAudio(sourceRef.current);
       sourceRef.current = null;
@@ -187,6 +210,7 @@ export function App() {
           onToggleNote={toggleNote}
           onUpdateNote={updateNote}
           onFinalizeNote={handleFinalizeNote}
+          playheadCell={playCell}
         />
       </div>
     </div>

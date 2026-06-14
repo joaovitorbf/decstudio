@@ -1,6 +1,6 @@
 let audioCtx = null;
 
-function getAudioContext() {
+export function getAudioContext() {
   if (!audioCtx) {
     audioCtx = new AudioContext();
   }

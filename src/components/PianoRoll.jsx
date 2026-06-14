@@ -209,7 +209,7 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
   );
 }
 
-export function PianoRoll({ notes, gridCols = 64, onToggleNote, onUpdateNote, onFinalizeNote }) {
+export function PianoRoll({ notes, gridCols = 64, onToggleNote, onUpdateNote, onFinalizeNote, playheadCell }) {
   const gridRef = useRef(null);
 
   function handleGridClick(e) {
@@ -258,6 +258,14 @@ export function PianoRoll({ notes, gridCols = 64, onToggleNote, onUpdateNote, on
             {notes.map(note => (
               <NoteBlock key={note.id} note={note} onToggleNote={onToggleNote} onUpdateNote={onUpdateNote} onFinalizeNote={onFinalizeNote} />
             ))}
+            {playheadCell !== null && (
+              <div
+                class="playhead"
+                style={{
+                  left: LABEL_W + 1 + playheadCell * (CELL_W + 1),
+                }}
+              />
+            )}
           </div>
         </div>
       </div>

@@ -294,6 +294,16 @@ body {
   white-space: nowrap;
 }
 
+.playhead {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background: #c00;
+  z-index: 10;
+  pointer-events: none;
+}
+
 .resize-handle {
   position: absolute;
   top: 0;

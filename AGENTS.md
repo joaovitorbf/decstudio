@@ -58,8 +58,10 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Convert to `Float32Array` (divide by 32768) for Web Audio API `AudioBuffer`
 - `AudioContext` created lazily on first play (handles autoplay policy)
 - `stopAudio()` calls `source.stop()` to abort playback
+- `getAudioContext()` is exported for external access to `AudioContext.currentTime` (used by playhead tracking)
 
 ## Compile engine (`src/lib/compile.js`)
+- Both functions default to 120 BPM (125ms per cell). `compileToDectalk` is called with explicit 120 in `app.jsx`; `parseFromDectalk` also defaults to 120 for round-trip consistency.
 - Sorts notes by `startCell`, then pitch
 - `compileToDectalk(notes)` generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...]`
 - Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, based on actual time difference) — no pitch on auto-gaps
@@ -135,4 +137,14 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Uses the same `previewSourceRef` as palette previews (reuses the stop/cleanup flow)
 - `notesRef` (synced via `useEffect`) provides access to latest note state in finalize callbacks without stale closures
 - `toggleNote` was restructured to compute the new note object outside `setNotes`, enabling the `playNote` call after state update
+
+## Playback position indicator (playhead)
+- A vertical red line (`.playhead`) moves through the piano roll grid during playback
+- Positioned absolutely within the grid container, `z-index: 10` (above note blocks), `pointer-events: none`
+- Position computed as `LABEL_W + 1 + playCell * (CELL_W + 1)` px from grid left edge
+- `playCell` state tracked in `app.jsx` via `requestAnimationFrame` loop during `handlePlay`
+- Position is proportional to audio progress: `(audioCtx.currentTime - startTime) / totalAudioDuration * totalCells` — accounts for DECtalk stretching/compressing phoneme durations
+- `getAudioContext()` imported from `audio.js` provides `AudioContext.currentTime` for accurate audio-synchronized timing
+- Loop starts in `handlePlay` after `playInt16Audio`, cleaned up in `handleStop` and finally block
+- Hidden when not playing (`playCell === null`)
 
