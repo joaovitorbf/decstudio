@@ -106,6 +106,11 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
 
   function handleMouseDown(e) {
     e.stopPropagation();
+    const r = document.querySelector('[data-grid]').getBoundingClientRect();
+    const startCol = Math.floor((e.clientX - r.left - LABEL_W - 1) / (CELL_W + 1));
+    const startPitchRow = Math.floor((e.clientY - r.top - 22 - 1) / (CELL_H + 1));
+    const offsetX = startCol - note.startCell;
+    const offsetY = (ROWS - startPitchRow) - note.pitch;
     const startX = e.clientX;
     const startY = e.clientY;
     let dragged = false;
@@ -115,10 +120,12 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
         dragged = true;
       }
       if (!dragged) return;
-      const r = document.querySelector('[data-grid]').getBoundingClientRect();
-      const col = Math.max(0, Math.floor((ev.clientX - r.left - LABEL_W - 1) / (CELL_W + 1)));
-      const pitchRow = Math.max(0, Math.min(ROWS - 1, Math.floor((ev.clientY - r.top - 22 - 1) / (CELL_H + 1))));
-      onUpdateNote(note.id, { startCell: col, pitch: ROWS - pitchRow });
+      const r2 = document.querySelector('[data-grid]').getBoundingClientRect();
+      const col = Math.floor((ev.clientX - r2.left - LABEL_W - 1) / (CELL_W + 1));
+      const pitchRow = Math.floor((ev.clientY - r2.top - 22 - 1) / (CELL_H + 1));
+      const newStartCell = Math.max(0, col - offsetX);
+      const newPitch = Math.max(1, Math.min(ROWS, (ROWS - pitchRow) - offsetY));
+      onUpdateNote(note.id, { startCell: newStartCell, pitch: newPitch });
       autoScrollX(ev);
     };
 
