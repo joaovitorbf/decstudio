@@ -95,3 +95,11 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Preview is skipped during main playback (`isPlaying`) or before DECtalk is ready (`isReady`)
 - Tracked via `previewSourceRef` and `prevComposedLengthRef`; the `onended` handler guards against stale source references
 
+## Note playback preview (`src/app.jsx`)
+- When a note is **placed** (`toggleNote`), a preview plays immediately using `playNote(note)`
+- When a note is **dragged** or **resized**, `onFinalizeNote(id)` fires on mouseup (via `PianoRoll.jsx` drag/resize handlers) and plays the note in its new position
+- `playNote` skips silence phonemes (`_`) and is gated on `isReady` and `!isPlaying`
+- Uses the same `previewSourceRef` as palette previews (reuses the stop/cleanup flow)
+- `notesRef` (synced via `useEffect`) provides access to latest note state in finalize callbacks without stale closures
+- `toggleNote` was restructured to compute the new note object outside `setNotes`, enabling the `playNote` call after state update
+

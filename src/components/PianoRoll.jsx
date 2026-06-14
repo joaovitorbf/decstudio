@@ -74,7 +74,7 @@ function GridBackground() {
   return cells;
 }
 
-function NoteBlock({ note, onToggleNote, onUpdateNote }) {
+function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
   const y = rowY(note.pitch);
   const x = cellX(note.startCell);
   const w = noteWidth(note.duration);
@@ -103,6 +103,8 @@ function NoteBlock({ note, onToggleNote, onUpdateNote }) {
       document.removeEventListener('mouseup', onUp);
       if (!dragged) {
         onToggleNote(note.pitch, note.startCell);
+      } else {
+        onFinalizeNote?.(note.id);
       }
     };
 
@@ -151,6 +153,7 @@ function NoteBlock({ note, onToggleNote, onUpdateNote }) {
           const onUp = () => {
             document.removeEventListener('mousemove', onMove);
             document.removeEventListener('mouseup', onUp);
+            onFinalizeNote?.(note.id);
           };
           document.addEventListener('mousemove', onMove);
           document.addEventListener('mouseup', onUp);
@@ -171,6 +174,7 @@ function NoteBlock({ note, onToggleNote, onUpdateNote }) {
           const onUp = () => {
             document.removeEventListener('mousemove', onMove);
             document.removeEventListener('mouseup', onUp);
+            onFinalizeNote?.(note.id);
           };
           document.addEventListener('mousemove', onMove);
           document.addEventListener('mouseup', onUp);
@@ -180,7 +184,7 @@ function NoteBlock({ note, onToggleNote, onUpdateNote }) {
   );
 }
 
-export function PianoRoll({ notes, onToggleNote, onUpdateNote }) {
+export function PianoRoll({ notes, onToggleNote, onUpdateNote, onFinalizeNote }) {
   const gridRef = useRef(null);
 
   function handleGridClick(e) {
@@ -228,7 +232,7 @@ export function PianoRoll({ notes, onToggleNote, onUpdateNote }) {
           >
             <GridBackground />
             {notes.map(note => (
-              <NoteBlock key={note.id} note={note} onToggleNote={onToggleNote} onUpdateNote={onUpdateNote} />
+              <NoteBlock key={note.id} note={note} onToggleNote={onToggleNote} onUpdateNote={onUpdateNote} onFinalizeNote={onFinalizeNote} />
             ))}
           </div>
         </div>

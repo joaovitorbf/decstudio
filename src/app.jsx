@@ -15,7 +15,10 @@ export function App() {
   const sourceRef = useRef(null);
   const previewSourceRef = useRef(null);
   const prevComposedLengthRef = useRef(0);
+  const notesRef = useRef(notes);
   const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
+
+  useEffect(() => { notesRef.current = notes; }, [notes]);
 
   useEffect(() => {
     initDECtalk()
@@ -51,6 +54,31 @@ export function App() {
     return a.startCell < b.startCell + b.duration && a.startCell + a.duration > b.startCell;
   }
 
+  function playNote(note) {
+    if (note.phoneme === '_') return;
+    if (previewSourceRef.current) {
+      stopAudio(previewSourceRef.current);
+      previewSourceRef.current = null;
+    }
+    const cellMs = 60000 / 120 / 4;
+    const durMs = Math.round(note.duration * cellMs);
+    if (durMs <= 0) return;
+    if (!isReady || isPlaying) return;
+    const text = `[:PHONE ON][${note.phoneme}<${durMs},${note.pitch}>].`;
+    try {
+      const samples = speak(text);
+      const source = playInt16Audio(samples, 11025);
+      previewSourceRef.current = source;
+      source.onended = () => {
+        if (previewSourceRef.current === source) {
+          previewSourceRef.current = null;
+        }
+      };
+    } catch (e) {
+      console.error("Note preview error:", e);
+    }
+  }
+
   function togglePhoneme(ph) {
     if (ph === null) {
       setComposedPhonemes([]);
@@ -64,26 +92,24 @@ export function App() {
   }
 
   function toggleNote(pitch, startCell, duration = 1) {
-    setNotes((prev) => {
-      const idx = prev.findIndex(
-        (n) => n.pitch === pitch && n.startCell === startCell
-      );
-      if (idx !== -1) {
-        return prev.filter((_, i) => i !== idx);
-      }
-      const newNote = { startCell, duration };
-      if (prev.some((n) => overlaps(n, newNote))) return prev;
-      return [
-        ...prev,
-        {
-          id: `${pitch}-${startCell}-${Date.now()}`,
-          phoneme: currentPhoneme,
-          pitch,
-          startCell,
-          duration,
-        },
-      ];
-    });
+    const existingIdx = notes.findIndex(
+      (n) => n.pitch === pitch && n.startCell === startCell
+    );
+    if (existingIdx !== -1) {
+      setNotes((prev) => prev.filter((_, i) => i !== existingIdx));
+      return;
+    }
+    const tmp = { startCell, duration };
+    if (notes.some((n) => overlaps(n, tmp))) return;
+    const newNote = {
+      id: `${pitch}-${startCell}-${Date.now()}`,
+      phoneme: currentPhoneme,
+      pitch,
+      startCell,
+      duration,
+    };
+    setNotes((prev) => [...prev, newNote]);
+    playNote(newNote);
   }
 
   function updateNote(id, updates) {
@@ -94,6 +120,11 @@ export function App() {
       if (prev.some((n) => n.id !== id && overlaps(n, updated))) return prev;
       return prev.map((n) => (n.id === id ? updated : n));
     });
+  }
+
+  function handleFinalizeNote(id) {
+    const note = notesRef.current.find((n) => n.id === id);
+    if (note) playNote(note);
   }
 
   async function handlePlay() {
@@ -146,6 +177,7 @@ export function App() {
           notes={notes}
           onToggleNote={toggleNote}
           onUpdateNote={updateNote}
+          onFinalizeNote={handleFinalizeNote}
         />
       </div>
     </div>
