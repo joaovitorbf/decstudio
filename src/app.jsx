@@ -31,6 +31,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  useEffect(() => {
     if (previewSourceRef.current) {
       stopAudio(previewSourceRef.current);
       previewSourceRef.current = null;
@@ -135,6 +139,7 @@ export function App() {
   async function handlePlay() {
     if (!isReady || isPlaying) return;
     setIsPlaying(true);
+    let source = null;
     try {
       let samples;
       if (notes.length === 0) {
@@ -143,7 +148,7 @@ export function App() {
         const text = compileToDectalk(notes, 150);
         samples = speak(text);
       }
-      const source = playInt16Audio(samples, 11025);
+      source = playInt16Audio(samples, 11025);
       sourceRef.current = source;
 
       const totalCells = notes.length > 0 ? Math.max(...notes.map(n => n.startCell + n.duration), 0) : 0;
@@ -155,7 +160,7 @@ export function App() {
         if (!sourceRef.current) return;
         if (totalCells > 0 && audioDurS > 0) {
           const elapsed = ctx.currentTime - playStartRef.current;
-          setPlayCell(Math.min(elapsed / audioDurS, 1) * totalCells);
+          setPlayCell(Math.floor(Math.min(elapsed / audioDurS, 1) * totalCells));
         }
         rafRef.current = requestAnimationFrame(updatePlayhead);
       }
@@ -165,10 +170,12 @@ export function App() {
     } catch (e) {
       console.error("Playback error:", e);
     } finally {
+      if (source && sourceRef.current === source) {
+        sourceRef.current = null;
+        cancelAnimationFrame(rafRef.current);
+        setPlayCell(null);
+      }
       setIsPlaying(false);
-      sourceRef.current = null;
-      cancelAnimationFrame(rafRef.current);
-      setPlayCell(null);
     }
   }
 

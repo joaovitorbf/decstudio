@@ -1,4 +1,5 @@
-import { useRef } from "preact/hooks";
+import { useRef, useMemo } from "preact/hooks";
+import { memo } from "preact/compat";
 
 const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const ROWS = 37;
@@ -59,7 +60,7 @@ function isNatural(pitch) {
   return !NOTE_NAMES[midi % 12].includes('#');
 }
 
-function GridBackground({ cols }) {
+const GridBackground = memo(function GridBackground({ cols }) {
   const cells = [];
 
   for (let col = 0; col <= cols; col++) {
@@ -95,7 +96,7 @@ function GridBackground({ cols }) {
   }
 
   return cells;
-}
+});
 
 function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
   const y = rowY(note.pitch);
@@ -226,7 +227,7 @@ export function PianoRoll({ notes, gridCols = 64, onToggleNote, onUpdateNote, on
     onToggleNote(pitch, start, MIN_DUR);
   }
 
-  const gridStyle = {
+  const gridStyle = useMemo(() => ({
     display: 'grid',
     gridTemplateColumns: `${LABEL_W}px repeat(${gridCols}, ${CELL_W}px)`,
     gridTemplateRows: `${22}px repeat(${ROWS}, ${CELL_H}px)`,
@@ -234,7 +235,7 @@ export function PianoRoll({ notes, gridCols = 64, onToggleNote, onUpdateNote, on
     background: '#d4c5a9',
     width: 'fit-content',
     position: 'relative',
-  };
+  }), [gridCols]);
 
   return (
     <div class="section piano-section">

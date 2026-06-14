@@ -148,3 +148,14 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Loop starts in `handlePlay` after `playInt16Audio`, cleaned up in `handleStop` and finally block
 - Hidden when not playing (`playCell === null`)
 
+### Performance: 60fps playhead re-render guard
+The `setPlayCell` call runs every rAF frame. To prevent the full grid (37x64 cells = ~2400 VDOM nodes) from re-rendering each frame:
+- `GridBackground` in `PianoRoll.jsx` is wrapped in `memo` from `preact/compat` — it only re-renders when `gridCols` changes (note add/remove), not on playhead ticks
+- `gridStyle` is wrapped in `useMemo` to provide a stable reference
+
+### Playback lifecycle: rAF and source safety
+The `handlePlay` `finally` block guards against stale `onended` callbacks from a previous playback:
+- `sourceRef.current === source` check ensures the cleanup only fires for the active playback invocation
+- A `useEffect` cleanup calls `cancelAnimationFrame(rafRef.current)` on component unmount
+- `playCell` uses `Math.floor` to avoid sub-pixel layout passes
+
