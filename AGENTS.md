@@ -168,3 +168,9 @@ The `handlePlay` `finally` block guards against stale `onended` callbacks from a
 - During playback, the `.piano-roll-wrap` container auto-scrolls horizontally to keep the playhead at roughly 25% from the left edge of the viewport
 - Scroll is updated in the same rAF loop as `playCell`, with a 10px threshold to avoid jitter
 
+## Commit conventions
+
+- All commits must follow [Conventional Commits](https://www.conventionalcommits.org/) format: `type(scope): description`
+- Commits must be title-only (no body/description), e.g. `feat(compile): add support for ties`
+- Common types: `feat`, `fix`, `refactor`, `chore`, `docs`, `style`, `test`
+
