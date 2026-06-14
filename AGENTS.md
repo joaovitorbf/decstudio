@@ -61,7 +61,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 ## Compile engine (`src/lib/compile.js`)
 - Sorts notes by `startCell`, then pitch
 - Generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...]`
-- Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, capped at 200)
+- Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, based on actual time difference)
 - Silence phonemes (`_`) are output as `_<dur>` (no pitch, prevents pitch glide)
 
 ## Phoneme text input (`src/components/PhonemePalette.jsx`)
