@@ -7,6 +7,7 @@ import { compileToDectalk } from "./lib/compile.js";
 import { initDECtalk, reset, speak } from "./lib/dectalk.js";
 
 const STORAGE_KEY = "decstudio-session";
+const RESOLUTIONS = [100, 50, 25, 10];
 
 function loadSession() {
   try {
@@ -16,17 +17,21 @@ function loadSession() {
       return {
         notes: Array.isArray(parsed.notes) ? parsed.notes : [],
         composedPhonemes: Array.isArray(parsed.composedPhonemes) ? parsed.composedPhonemes : [],
+        cellMs: [100, 50, 25, 10].includes(parsed.cellMs) ? parsed.cellMs : 100,
       };
     }
   } catch (e) {
     console.warn("Failed to load session:", e);
   }
-  return { notes: [], composedPhonemes: [] };
+  return { notes: [], composedPhonemes: [], cellMs: 100 };
 }
 
 export function App() {
-  const [notes, setNotes] = useState(() => loadSession().notes);
-  const [composedPhonemes, setComposedPhonemes] = useState(() => loadSession().composedPhonemes);
+  const initialSession = useMemo(() => loadSession(), []);
+  const [notes, setNotes] = useState(initialSession.notes);
+  const [composedPhonemes, setComposedPhonemes] = useState(initialSession.composedPhonemes);
+  const [cellMs, setCellMs] = useState(initialSession.cellMs);
+  const bpm = 60000 / cellMs / 4;
   const currentPhoneme = composedPhonemes.join("");
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -47,8 +52,9 @@ export function App() {
   const lastPreviewedRef = useRef("");
   const rafRef = useRef(null);
   const playStartRef = useRef(0);
+  const prevCellMsRef = useRef(cellMs);
   const gridCols = useMemo(() => Math.max(64, ...notes.map((n) => n.startCell + n.duration + 6)), [notes]);
-  const compiledString = useMemo(() => compileToDectalk(notes, 150), [notes]);
+  const compiledString = useMemo(() => compileToDectalk(notes, bpm), [notes, bpm]);
 
   useEffect(() => {
     notesRef.current = notes;
@@ -65,12 +71,29 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const prev = prevCellMsRef.current;
+    if (prev === cellMs || notes.length === 0) {
+      prevCellMsRef.current = cellMs;
+      return;
+    }
+    const ratio = prev / cellMs;
+    setNotes((prevNotes) =>
+      prevNotes.map((n) => ({
+        ...n,
+        startCell: Math.round(n.startCell * ratio),
+        duration: Math.max(1, Math.round(n.duration * ratio)),
+      })),
+    );
+    prevCellMsRef.current = cellMs;
+  }, [cellMs]);
+
+  useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, composedPhonemes }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, composedPhonemes, cellMs }));
     } catch (e) {
       console.warn("Failed to save session:", e);
     }
-  }, [notes, composedPhonemes]);
+  }, [notes, composedPhonemes, cellMs]);
 
   useEffect(() => {
     if (previewSourceRef.current) {
@@ -106,7 +129,6 @@ export function App() {
       stopAudio(previewSourceRef.current);
       previewSourceRef.current = null;
     }
-    const cellMs = 60000 / 150 / 4;
     const durMs = Math.round(note.duration * cellMs);
     if (durMs <= 0) return;
     if (!isReady || isPlaying) return;
@@ -181,7 +203,7 @@ export function App() {
       if (notes.length === 0) {
         samples = speak("No notes in piano roll.");
       } else {
-        const text = compileToDectalk(notes, 150);
+        const text = compileToDectalk(notes, bpm);
         samples = speak(text);
       }
       source = playInt16Audio(samples, 11025);
@@ -250,9 +272,23 @@ export function App() {
     setIsPlaying(false);
   }
 
+  function handleIncreaseRes() {
+    setCellMs((prev) => {
+      const idx = RESOLUTIONS.indexOf(prev);
+      return idx < RESOLUTIONS.length - 1 ? RESOLUTIONS[idx + 1] : prev;
+    });
+  }
+
+  function handleDecreaseRes() {
+    setCellMs((prev) => {
+      const idx = RESOLUTIONS.indexOf(prev);
+      return idx > 0 ? RESOLUTIONS[idx - 1] : prev;
+    });
+  }
+
   function handleExport() {
     if (!isReady) return;
-    const text = notes.length === 0 ? "No notes in piano roll." : compileToDectalk(notes, 150);
+    const text = notes.length === 0 ? "No notes in piano roll." : compileToDectalk(notes, bpm);
     const samples = speak(text);
     const blob = exportWav(samples, 11025);
     const url = URL.createObjectURL(blob);
@@ -288,6 +324,10 @@ export function App() {
           isReady={isReady}
           compiledString={compiledString}
           onImportNotes={handleImport}
+          cellMs={cellMs}
+          bpm={bpm}
+          onIncreaseRes={handleIncreaseRes}
+          onDecreaseRes={handleDecreaseRes}
         />
         <hr />
         <PianoRoll

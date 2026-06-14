@@ -2,7 +2,19 @@ import { useEffect, useState } from "preact/hooks";
 import { parseFromDectalk } from "../lib/compile.js";
 import songs from "../lib/songs.json";
 
-export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, onImportNotes, onExport }) {
+export function Transport({
+  onPlay,
+  onStop,
+  isPlaying,
+  isReady,
+  compiledString,
+  onImportNotes,
+  onExport,
+  cellMs,
+  bpm,
+  onIncreaseRes,
+  onDecreaseRes,
+}) {
   const [editValue, setEditValue] = useState(compiledString);
   const [importError, setImportError] = useState(null);
 
@@ -12,7 +24,7 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
 
   function handleImport() {
     try {
-      const notes = parseFromDectalk(editValue);
+      const notes = parseFromDectalk(editValue, bpm);
       onImportNotes(notes);
       setImportError(null);
     } catch (e) {
@@ -26,7 +38,7 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
     if (!data) return;
     setEditValue(data);
     try {
-      const notes = parseFromDectalk(data);
+      const notes = parseFromDectalk(data, bpm);
       onImportNotes(notes);
       setImportError(null);
     } catch (err) {
@@ -63,6 +75,15 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
             style={{ marginLeft: "8px" }}
           >
             Export WAV
+          </button>
+          <span style={{ marginLeft: "12px", fontFamily: '"Courier New", Courier, monospace', fontSize: "12px" }}>
+            Res: {cellMs}ms
+          </span>
+          <button type="button" class="btn btn-sm" onClick={onIncreaseRes} disabled={cellMs <= 10}>
+            +
+          </button>
+          <button type="button" class="btn btn-sm" onClick={onDecreaseRes} disabled={cellMs >= 100}>
+            −
           </button>
           <select class="song-select" onChange={handleSongSelect} style={{ marginLeft: "12px" }}>
             <option value="">Song examples...</option>

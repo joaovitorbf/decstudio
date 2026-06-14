@@ -68,7 +68,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - `exportWav(samples, sampleRate)` converts `Int16Array` samples to a WAV `Blob` for download
 
 ## Compile engine (`src/lib/compile.js`)
-- Both functions default to 150 BPM (100ms per cell). `compileToDectalk` is called with explicit 150 in `app.jsx`; `parseFromDectalk` also defaults to 150 for round-trip consistency.
+- Both functions accept optional `bpm` parameter (default 150). BPM is computed from `cellMs` in `app.jsx`: `bpm = 60000 / cellMs / 4`.
 - Sorts notes by `startCell`, then pitch
 - `compileToDectalk(notes)` generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...]`
 - Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, based on actual time difference) — no pitch on auto-gaps
@@ -128,8 +128,15 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - All drag/resize/move handlers query `document.querySelector('[data-grid]').getBoundingClientRect()` fresh on each mousemove (no cached rect) to stay correct during auto-scroll.
 - Note drag uses offset-based positioning: on mousedown, the grid-cell offset between the cursor and the note's start/pitch is computed; during drag, that offset is subtracted from the cursor position so the note follows the mouse without snapping its left edge to the cursor.
 - Auto-scroll: `autoScrollX` in `PianoRoll.jsx` scrolls the `.piano-roll-wrap` horizontally when the mouse is within 40px of its edge, with speed proportional to proximity. Runs in all three `onMove` handlers (drag, resize-left, resize-right).
-- Default 150 BPM → cell = 100ms
+- Default cell = 100ms (150 BPM). Cell duration is adjustable (see Grid resolution below).
 - Single row is 1 cell wide (duration=1). Click to place, click again to remove.
+
+## Grid resolution (`src/app.jsx`)
+- `cellMs` state controls how many milliseconds each grid cell represents (default 100ms, range [100, 50, 25, 10] via `RESOLUTIONS` constant)
+- `+` and `-` buttons in Transport section increase/decrease resolution (halve/double cellMs)
+- When resolution changes, all existing notes are auto-scaled to preserve their absolute timing: `startCell` and `duration` are multiplied by `oldCellMs / newCellMs` (rounded, min 1 cell for duration)
+- Scaling uses a `prevCellMsRef` to track the previous value in a `useEffect`
+- BPM is derived: `bpm = 60000 / cellMs / 4` — used in all `compileToDectalk`/`parseFromDectalk` calls
 
 ## Syllable composer (`src/components/PhonemePalette.jsx`)
 - Click phoneme buttons to **append** to the composition (supports repeats, e.g. `m` + `aa` + `m` + `aa` = `maamaa`)
