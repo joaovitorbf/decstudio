@@ -2,7 +2,6 @@ import { useRef } from "preact/hooks";
 
 const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const ROWS = 37;
-const COLS = 64;
 const CELL_W = 28;
 const CELL_H = 22;
 const LABEL_W = 50;
@@ -23,6 +22,20 @@ function noteColor(phoneme) {
   if (PHONEME_COLORS[phoneme]) return PHONEME_COLORS[phoneme];
   const h = [...phoneme].reduce((a, c) => a + c.charCodeAt(0), 0);
   return `hsl(${h * 37 % 360}, 55%, 45%)`;
+}
+
+function autoScrollX(ev, margin = 40) {
+  const wrap = document.querySelector('.piano-roll-wrap');
+  if (!wrap) return;
+  const rect = wrap.getBoundingClientRect();
+  const rightDist = rect.right - ev.clientX;
+  const leftDist = ev.clientX - rect.left;
+
+  if (rightDist < margin) {
+    wrap.scrollLeft += Math.round((margin - rightDist) / margin * 10) + 2;
+  } else if (leftDist < margin) {
+    wrap.scrollLeft -= Math.round((margin - leftDist) / margin * 10) + 2;
+  }
 }
 
 function snap(v) {
@@ -46,10 +59,10 @@ function isNatural(pitch) {
   return !NOTE_NAMES[midi % 12].includes('#');
 }
 
-function GridBackground() {
+function GridBackground({ cols }) {
   const cells = [];
 
-  for (let col = 0; col <= COLS; col++) {
+  for (let col = 0; col <= cols; col++) {
     cells.push(
       <div key={`h-${col}`} class="grid-hdr" style={{ width: CELL_W, height: 22 }}>
         {col > 0 && col % 4 === 0 ? col / 4 : ''}
@@ -70,7 +83,7 @@ function GridBackground() {
       </div>
     );
 
-    for (let col = 0; col < COLS; col++) {
+    for (let col = 0; col < cols; col++) {
       cells.push(
         <div key={`bg-${row}-${col}`} class="grid-cell" style={{
           width: CELL_W,
@@ -92,7 +105,6 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
 
   function handleMouseDown(e) {
     e.stopPropagation();
-    const rect = document.querySelector('[data-grid]').getBoundingClientRect();
     const startX = e.clientX;
     const startY = e.clientY;
     let dragged = false;
@@ -102,10 +114,11 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
         dragged = true;
       }
       if (!dragged) return;
-      const col = Math.max(0, Math.min(COLS - 1, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1))));
-      const pitchRow = Math.max(0, Math.min(ROWS - 1, Math.floor((ev.clientY - rect.top - 22 - 1) / (CELL_H + 1))));
-      const newStart = Math.min(col, COLS - note.duration);
-      onUpdateNote(note.id, { startCell: newStart, pitch: ROWS - pitchRow });
+      const r = document.querySelector('[data-grid]').getBoundingClientRect();
+      const col = Math.max(0, Math.floor((ev.clientX - r.left - LABEL_W - 1) / (CELL_W + 1)));
+      const pitchRow = Math.max(0, Math.min(ROWS - 1, Math.floor((ev.clientY - r.top - 22 - 1) / (CELL_H + 1))));
+      onUpdateNote(note.id, { startCell: col, pitch: ROWS - pitchRow });
+      autoScrollX(ev);
     };
 
     const onUp = () => {
@@ -153,12 +166,13 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
         class="resize-handle resize-handle-left"
         onMouseDown={(e) => {
           e.stopPropagation();
-          const rect = document.querySelector('[data-grid]').getBoundingClientRect();
           const end = note.startCell + note.duration;
           const onMove = (ev) => {
-            const col = Math.max(0, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1)));
+            const r = document.querySelector('[data-grid]').getBoundingClientRect();
+            const col = Math.max(0, Math.floor((ev.clientX - r.left - LABEL_W - 1) / (CELL_W + 1)));
             const newStart = Math.min(snap(col), end - MIN_DUR);
             onUpdateNote(note.id, { startCell: newStart, duration: end - newStart });
+            autoScrollX(ev);
           };
           const onUp = () => {
             document.removeEventListener('mousemove', onMove);
@@ -174,12 +188,13 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
         class="resize-handle resize-handle-right"
         onMouseDown={(e) => {
           e.stopPropagation();
-          const rect = document.querySelector('[data-grid]').getBoundingClientRect();
           const startCell = note.startCell;
           const onMove = (ev) => {
-            const col = Math.min(COLS - 1, Math.max(0, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1))));
+            const r = document.querySelector('[data-grid]').getBoundingClientRect();
+            const col = Math.max(0, Math.floor((ev.clientX - r.left - LABEL_W - 1) / (CELL_W + 1)));
             const newDur = Math.max(MIN_DUR, snap(col + 1 - startCell));
-            onUpdateNote(note.id, { duration: Math.min(newDur, COLS - startCell) });
+            onUpdateNote(note.id, { duration: newDur });
+            autoScrollX(ev);
           };
           const onUp = () => {
             document.removeEventListener('mousemove', onMove);
@@ -194,7 +209,7 @@ function NoteBlock({ note, onToggleNote, onUpdateNote, onFinalizeNote }) {
   );
 }
 
-export function PianoRoll({ notes, onToggleNote, onUpdateNote, onFinalizeNote }) {
+export function PianoRoll({ notes, gridCols = 64, onToggleNote, onUpdateNote, onFinalizeNote }) {
   const gridRef = useRef(null);
 
   function handleGridClick(e) {
@@ -203,18 +218,17 @@ export function PianoRoll({ notes, onToggleNote, onUpdateNote, onFinalizeNote })
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const col = Math.floor((x - LABEL_W - 1) / (CELL_W + 1));
-    if (col < 0 || col >= COLS) return;
+    if (col < 0) return;
     const pitchRow = Math.floor((y - 22 - 1) / (CELL_H + 1));
     if (pitchRow < 0 || pitchRow >= ROWS) return;
     const pitch = ROWS - pitchRow;
-    const snapped = snap(col);
-    const start = Math.min(snapped, COLS - MIN_DUR);
+    const start = snap(col);
     onToggleNote(pitch, start, MIN_DUR);
   }
 
   const gridStyle = {
     display: 'grid',
-    gridTemplateColumns: `${LABEL_W}px repeat(${COLS}, ${CELL_W}px)`,
+    gridTemplateColumns: `${LABEL_W}px repeat(${gridCols}, ${CELL_W}px)`,
     gridTemplateRows: `${22}px repeat(${ROWS}, ${CELL_H}px)`,
     gap: `${GAP}px`,
     background: '#d4c5a9',
@@ -240,7 +254,7 @@ export function PianoRoll({ notes, onToggleNote, onUpdateNote, onFinalizeNote })
               }
             }}
           >
-            <GridBackground />
+            <GridBackground cols={gridCols} />
             {notes.map(note => (
               <NoteBlock key={note.id} note={note} onToggleNote={onToggleNote} onUpdateNote={onUpdateNote} onFinalizeNote={onFinalizeNote} />
             ))}

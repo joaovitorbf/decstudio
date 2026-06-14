@@ -107,7 +107,9 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 
 ## Grid dimensions
 - 37 pitch rows: DECtalk #1 (C2/MIDI 36) at bottom → #37 (C5/MIDI 72) at top
-- 64 time columns (16 beats × 4 sixteenths)
+- Time columns are dynamic: starts at 64, auto-extends when a note occupies the last 5 columns (keeps a 6-column buffer). Grid width derived reactively from notes in `app.jsx` via `gridCols = Math.max(64, ...max(startCell + duration)) + 6`.
+- All drag/resize/move handlers query `document.querySelector('[data-grid]').getBoundingClientRect()` fresh on each mousemove (no cached rect) to stay correct during auto-scroll.
+- Auto-scroll: `autoScrollX` in `PianoRoll.jsx` scrolls the `.piano-roll-wrap` horizontally when the mouse is within 40px of its edge, with speed proportional to proximity. Runs in all three `onMove` handlers (drag, resize-left, resize-right).
 - Default 120 BPM → cell = 125ms
 - Single row is 1 cell wide (duration=1). Click to place, click again to remove.
 

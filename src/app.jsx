@@ -16,6 +16,7 @@ export function App() {
   const previewSourceRef = useRef(null);
   const notesRef = useRef(notes);
   const lastPreviewedRef = useRef('');
+  const gridCols = useMemo(() => Math.max(64, ...notes.map(n => n.startCell + n.duration + 6)), [notes]);
   const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
 
   useEffect(() => { notesRef.current = notes; }, [notes]);
@@ -182,6 +183,7 @@ export function App() {
         <hr />
         <PianoRoll
           notes={notes}
+          gridCols={gridCols}
           onToggleNote={toggleNote}
           onUpdateNote={updateNote}
           onFinalizeNote={handleFinalizeNote}
