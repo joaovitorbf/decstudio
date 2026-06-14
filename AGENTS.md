@@ -214,6 +214,7 @@ The `handlePlay` `finally` block guards against stale `onended` callbacks from a
 - Fix lint issues at the source (e.g., add `role` attrs, use semantic elements, restructure CSS) rather than turning rules off in `biome.json`.
 - Only suppress a rule when rules genuinely contradict each other for a legitimate UI pattern (e.g., `useSemanticElements` suggests `<table>` for `role="grid"`, but `noNoninteractiveElementToInteractiveRole` rejects `role="grid"` on `<table>` — and the piano roll uses CSS Grid layout, not tabular data). Such exceptions must be documented in `biome.json` with a comment explaining the reasoning.
 - Run `pnpm lint` before committing to auto-fix what's fixable.
+- `pnpm deploy` builds and rsyncs `dist/` to `haze:/var/www/jvbf/decstudio/`.
 
 ## Commit conventions
 

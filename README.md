@@ -20,6 +20,7 @@ Opens at http://localhost:5173.
 | `pnpm preview` | Preview production build |
 | `pnpm lint` | Lint and format (auto-fix) |
 | `pnpm lint:check` | Check only, no writes |
+| `pnpm deploy` | Build and rsync to haze server |
 
 ## How it works
 
