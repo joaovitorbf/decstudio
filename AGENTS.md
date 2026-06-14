@@ -35,7 +35,7 @@ src/
     compile.js              — Note[] ↔ DECtalk phoneme string (compile + parse)
     songs.json              — built-in song examples (Scooby Dooby, Imperial March, etc.)
 public/
-  DECtalkMini.wasm          — copied from node_modules/@dectalk/dectalk
+  DECtalkMini.wasm          — copied from node_modules/@dectalk/dectalk via postinstall (gitignored)
 ```
 
 ## DECtalk integration
@@ -53,7 +53,7 @@ The original DECtalk.js `speak()` calls `this.module._tts_speak(text, format)` d
 **Fix**: Use `mod.ccall('tts_speak', 'number', ['string', 'number'], [text, 1])` which properly strings JS strings to C pointers via Emscripten's type marshaling. This applies to EVERY call that passes text — including `[:PHONE ON]` command strings.
 
 ### WASM path
-The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptName` is null in ESM contexts). The file is copied to `public/` so Vite serves it at `/DECtalkMini.wasm`.
+The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptName` is null in ESM contexts). The file is copied to `public/` via the `postinstall` script (`package.json`) so Vite serves it at `/DECtalkMini.wasm`. It is gitignored (`public/DECtalkMini.wasm` in `.gitignore`) — not committed to the repository.
 
 ## Audio playback (`src/lib/audio.js`)
 - DECtalk returns `Int16Array` samples at 11025 Hz
