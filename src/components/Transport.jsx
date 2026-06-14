@@ -1,4 +1,5 @@
 export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString }) {
+  const displayString = compiledString?.replace(/^\[:PHONE ON\]/, '');
   return (
     <div class="section">
       <div class="section-title">Transport</div>
@@ -23,7 +24,7 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString }
           </span>
         </div>
         <div class="compiled-box">
-          {compiledString || <span class="compiled-placeholder">No notes — will speak "Hello world!"</span>}
+          {displayString || <span class="compiled-placeholder">No notes — will speak "Hello world!"</span>}
         </div>
       </div>
     </div>

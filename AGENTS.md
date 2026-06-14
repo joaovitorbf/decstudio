@@ -60,13 +60,17 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 
 ## Compile engine (`src/lib/compile.js`)
 - Sorts notes by `startCell`, then pitch
-- Generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...].`
+- Generates `[:PHONE ON][ph1<dur,pitch>ph2<dur,pitch>...]`
 - Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, capped at 200)
 - Silence phonemes (`_`) are output as `_<dur>` (no pitch, prevents pitch glide)
+
+## Empty phoneme fallback (`src/app.jsx`)
+- When a note is placed with no phonemes composed, `phoneme` defaults to `_` (silence) via `currentPhoneme || '_'`
 
 ## Compiled string display
 - `Transport` receives a `compiledString` prop computed via `useMemo` in `App`
 - Shows the live DECtalk phoneme string in a monospace box below the controls
+- The `[:PHONE ON]` command prefix is stripped from the display string (but kept in the string sent to DECtalk on play)
 - Updates automatically as notes are added, removed, or modified
 - Displays a placeholder when no notes are placed
 

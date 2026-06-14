@@ -33,7 +33,7 @@ export function App() {
     }
     if (composedPhonemes.length > prevComposedLengthRef.current && composedPhonemes.length > 0 && isReady && !isPlaying) {
       const phonemeStr = composedPhonemes.join('');
-      const previewText = `[:PHONE ON][${phonemeStr}<200,25>].`;
+      const previewText = `[:PHONE ON][${phonemeStr}<200,25>]`;
       try {
         const samples = speak(previewText);
         const source = playInt16Audio(samples, 11025);
@@ -64,7 +64,7 @@ export function App() {
     const durMs = Math.round(note.duration * cellMs);
     if (durMs <= 0) return;
     if (!isReady || isPlaying) return;
-    const text = `[:PHONE ON][${note.phoneme}<${durMs},${note.pitch}>].`;
+    const text = `[:PHONE ON][${note.phoneme}<${durMs},${note.pitch}>]`;
     try {
       const samples = speak(text);
       const source = playInt16Audio(samples, 11025);
@@ -103,7 +103,7 @@ export function App() {
     if (notes.some((n) => overlaps(n, tmp))) return;
     const newNote = {
       id: `${pitch}-${startCell}-${Date.now()}`,
-      phoneme: currentPhoneme,
+      phoneme: currentPhoneme || '_',
       pitch,
       startCell,
       duration,

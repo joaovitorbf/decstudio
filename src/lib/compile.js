@@ -23,5 +23,5 @@ export function compileToDectalk(notes, bpm = 120) {
     }
   }
 
-  return `[:PHONE ON][${parts.join('')}].`;
+  return `[:PHONE ON][${parts.join('')}]`;
 }
