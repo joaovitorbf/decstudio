@@ -105,6 +105,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Each time the composed phonemes change (added, removed, or replaced), a preview is synthesized and played at pitch 25 (C4) with 200ms duration
 - Uses `speak()` to generate audio synchronously, then plays via `playInt16Audio()`; previous preview is stopped before starting a new one
 - Preview is skipped during main playback (`isPlaying`) or before DECtalk is ready (`isReady`)
+- `lastPreviewedRef` prevents replaying the same phoneme string when `isPlaying` or `isReady` transition (e.g. after composition playback ends)
 - Tracked via `previewSourceRef`; the `onended` handler guards against stale source references
 
 ## Note playback preview (`src/app.jsx`)

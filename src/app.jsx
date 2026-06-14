@@ -15,6 +15,7 @@ export function App() {
   const sourceRef = useRef(null);
   const previewSourceRef = useRef(null);
   const notesRef = useRef(notes);
+  const lastPreviewedRef = useRef('');
   const compiledString = useMemo(() => compileToDectalk(notes, 120), [notes]);
 
   useEffect(() => { notesRef.current = notes; }, [notes]);
@@ -30,8 +31,9 @@ export function App() {
       stopAudio(previewSourceRef.current);
       previewSourceRef.current = null;
     }
-    if (composedPhonemes.length > 0 && isReady && !isPlaying) {
-      const phonemeStr = composedPhonemes.join('');
+    const phonemeStr = composedPhonemes.join('');
+    if (composedPhonemes.length > 0 && isReady && !isPlaying && phonemeStr !== lastPreviewedRef.current) {
+      lastPreviewedRef.current = phonemeStr;
       const previewText = `[:PHONE ON][${phonemeStr}<200,25>]`;
       try {
         const samples = speak(previewText);
