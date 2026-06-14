@@ -128,11 +128,11 @@ export function App() {
   }
 
   return (
-    <div style={{ background: "#111", color: "#ccc", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
-      <header style={{ padding: "12px 16px", borderBottom: "1px solid #333" }}>
-        <h1 style={{ margin: 0, fontSize: "20px", color: "#eee" }}>decstudio</h1>
+    <div class="app">
+      <header class="app-header">
+        <h1>decstudio</h1>
       </header>
-      <div style={{ padding: "8px 16px" }}>
+      <div class="app-body">
         <PhonemePalette composed={composedPhonemes} onToggle={togglePhoneme} />
         <Transport
           onPlay={handlePlay}
@@ -141,6 +141,7 @@ export function App() {
           isReady={isReady}
           compiledString={compiledString}
         />
+        <hr />
         <PianoRoll
           notes={notes}
           onToggleNote={toggleNote}

@@ -10,7 +10,7 @@ const SNAP = 1;
 const MIN_DUR = 1;
 const GAP = 1;
 
-const PHONEME_COLORS = { '_': '#444' };
+const PHONEME_COLORS = { '_': '#555' };
 
 function pitchLabel(pitch) {
   const midi = pitch + 35;
@@ -22,7 +22,7 @@ function pitchLabel(pitch) {
 function noteColor(phoneme) {
   if (PHONEME_COLORS[phoneme]) return PHONEME_COLORS[phoneme];
   const h = [...phoneme].reduce((a, c) => a + c.charCodeAt(0), 0);
-  return `hsl(${h * 37 % 360}, 70%, 50%)`;
+  return `hsl(${h * 37 % 360}, 55%, 45%)`;
 }
 
 function snap(v) {
@@ -46,17 +46,7 @@ function GridBackground() {
 
   for (let col = 0; col <= COLS; col++) {
     cells.push(
-      <div key={`h-${col}`} style={{
-        width: CELL_W,
-        height: 22,
-        fontSize: '9px',
-        color: '#555',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#111',
-        fontFamily: 'monospace',
-      }}>
+      <div key={`h-${col}`} class="grid-hdr" style={{ width: CELL_W, height: 22 }}>
         {col > 0 && col % 4 === 0 ? col / 4 : ''}
       </div>
     );
@@ -65,31 +55,17 @@ function GridBackground() {
   for (let row = ROWS - 1; row >= 0; row--) {
     const pitch = row + 1;
     cells.push(
-      <div key={`l-${row}`} style={{
-        width: LABEL_W,
-        height: CELL_H,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        paddingRight: '6px',
-        fontSize: '10px',
-        fontFamily: 'monospace',
-        color: row % 2 === 0 ? '#aaa' : '#555',
-        background: '#111',
-        borderBottom: '1px solid #333',
-        userSelect: 'none',
-      }}>
+      <div key={`l-${row}`} class="grid-lbl" style={{ width: LABEL_W, height: CELL_H }}>
         {pitchLabel(pitch)}
       </div>
     );
 
     for (let col = 0; col < COLS; col++) {
       cells.push(
-        <div key={`bg-${row}-${col}`} style={{
+        <div key={`bg-${row}-${col}`} class="grid-cell" style={{
           width: CELL_W,
           height: CELL_H,
-          background: row % 2 === 0 ? '#222' : '#1a1a1a',
-          border: 'none',
+          background: row % 2 === 0 ? '#e8dcc0' : '#e0d4b8',
         }} />
       );
     }
@@ -148,36 +124,21 @@ function NoteBlock({ note, onToggleNote, onUpdateNote }) {
       tabIndex={0}
       onMouseDown={handleMouseDown}
       onKeyDown={handleKeyDown}
+      class="note-block"
       style={{
-        position: 'absolute',
         left: x,
         top: y,
         width: w,
         height: CELL_H,
         background: color,
-        borderRadius: '3px',
-        cursor: 'grab',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: '9px',
-        color: '#fff',
-        zIndex: 1,
-        userSelect: 'none',
-        border: 'none',
-        padding: 0,
-        fontFamily: 'inherit',
       }}
     >
-      <span style={{ pointerEvents: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      <span class="note-text">
         {note.phoneme}
       </span>
       <span
         aria-label="Resize left"
-        style={{
-          position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, cursor: 'ew-resize', zIndex: 2,
-          borderRight: '1px solid rgba(0,0,0,0.3)',
-        }}
+        class="resize-handle resize-handle-left"
         onMouseDown={(e) => {
           e.stopPropagation();
           const rect = document.querySelector('[data-grid]').getBoundingClientRect();
@@ -197,10 +158,7 @@ function NoteBlock({ note, onToggleNote, onUpdateNote }) {
       />
       <span
         aria-label="Resize right"
-        style={{
-          position: 'absolute', right: 0, top: 0, bottom: 0, width: 5, cursor: 'ew-resize', zIndex: 2,
-          borderLeft: '1px solid rgba(0,0,0,0.3)',
-        }}
+        class="resize-handle resize-handle-right"
         onMouseDown={(e) => {
           e.stopPropagation();
           const rect = document.querySelector('[data-grid]').getBoundingClientRect();
@@ -240,40 +198,40 @@ export function PianoRoll({ notes, onToggleNote, onUpdateNote }) {
     onToggleNote(pitch, start, MIN_DUR);
   }
 
-  const gridOuterStyle = {
-    overflow: 'auto',
-    maxHeight: '70vh',
-  };
-
   const gridStyle = {
     display: 'grid',
     gridTemplateColumns: `${LABEL_W}px repeat(${COLS}, ${CELL_W}px)`,
     gridTemplateRows: `${22}px repeat(${ROWS}, ${CELL_H}px)`,
     gap: `${GAP}px`,
-    background: '#1a1a1a',
+    background: '#d4c5a9',
     width: 'fit-content',
     position: 'relative',
   };
 
   return (
-    <div style={gridOuterStyle}>
-      <div
-        ref={gridRef}
-        style={gridStyle}
-        role="grid"
-        tabIndex={0}
-        data-grid
-        onClick={handleGridClick}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            handleGridClick(e);
-          }
-        }}
-      >
-        <GridBackground />
-        {notes.map(note => (
-          <NoteBlock key={note.id} note={note} onToggleNote={onToggleNote} onUpdateNote={onUpdateNote} />
-        ))}
+    <div class="section piano-section">
+      <div class="section-title">Piano Roll</div>
+      <div class="section-body" style={{ padding: '4px' }}>
+        <div class="piano-roll-wrap">
+          <div
+            ref={gridRef}
+            style={gridStyle}
+            role="grid"
+            tabIndex={0}
+            data-grid
+            onClick={handleGridClick}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                handleGridClick(e);
+              }
+            }}
+          >
+            <GridBackground />
+            {notes.map(note => (
+              <NoteBlock key={note.id} note={note} onToggleNote={onToggleNote} onUpdateNote={onUpdateNote} />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

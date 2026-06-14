@@ -10,6 +10,13 @@ pnpm build    # production build to dist/
 pnpm preview  # preview production build
 ```
 
+## Styling / theme
+- `src/style.css` — global stylesheet linked from `index.html`
+- Retro/old-school aesthetic: tan/beige backgrounds, maroon header, 3D ridge borders on sections, Win95-style 3D beveled buttons, serif body font (Georgia) with monospace (Courier New) for UI text
+- `.app` uses `display: flex; flex-direction: column; height: calc(100dvh - 40px)` so the page fills the viewport vertically; the piano roll section expands to fill remaining space and scrolls internally
+- `.piano-section` gets `flex: 1` via a dedicated CSS class on the PianoRoll wrapper
+- Buttons use `.btn` base class with modifiers `.btn-primary`, `.btn-danger`, `.btn-sm`
+
 ## Project structure
 
 ```
