@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { PhonemeHelper } from "./components/PhonemeHelper.jsx";
 import { PhonemePalette } from "./components/PhonemePalette.jsx";
 import { PianoRoll } from "./components/PianoRoll.jsx";
 import { Transport } from "./components/Transport.jsx";
@@ -316,6 +317,7 @@ export function App() {
       </header>
       <div class="app-body">
         <PhonemePalette composed={composedPhonemes} onToggle={togglePhoneme} onComposedChange={handleComposedChange} />
+        <PhonemeHelper onComposedChange={handleComposedChange} />
         <Transport
           onPlay={handlePlay}
           onStop={handleStop}

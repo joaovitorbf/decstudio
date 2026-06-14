@@ -29,6 +29,7 @@ src/
   app.jsx                   — root component, state, play/stop lifecycle
   main.jsx                  — entry point
   components/
+    PhonemeHelper.jsx       — word-to-phoneme converter UI
     PhonemePalette.jsx      — syllable composer: multi-select phonemes concatenated into one note
     PianoRoll.jsx           — 37-row × 64-col grid, click to place/remove
     Transport.jsx           — play/stop buttons, DECtalk ready indicator, editable compiled string
@@ -37,6 +38,7 @@ src/
     audio.js                — Web Audio API playback (Int16Array → AudioBuffer)
     phonemes.js             — shared phoneme list and parsePhonemes validator
     compile.js              — Note[] ↔ DECtalk phoneme string (compile + parse)
+    g2p.js                  — grapheme-to-phoneme converter (rule-based English g2p)
     songs.json              — built-in song examples (Scooby Dooby, Imperial March, etc.)
 public/
   DECtalkMini.wasm          — copied from node_modules/@dectalk/dectalk via postinstall (gitignored)
@@ -91,6 +93,26 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Imported by both `PhonemePalette.jsx` and `compile.js` to keep the phoneme list in one place
 - `parsePhonemes` does greedy left-to-right matching (longer phonemes first, e.g. `sh` before `s`), returns `null` on invalid input
 - Phoneme list reflects the full US English DECtalk phoneme set from the [official reference](https://dectalk.github.io/dectalk/idh_ref_3_phonemic_symbols_2.htm). `hv` is excluded (not a valid DECtalk phoneme).
+
+## Phoneme Helper (`src/components/PhonemeHelper.jsx`)
+- Text input where you type an English word and it converts to DECtalk phonemes dynamically using rule-based g2p (no dictionary)
+- Clicking a result replaces the current composition in the palette with the word's phoneme array
+- Rendered between PhonemePalette and Transport in `app.jsx`
+
+## Grapheme-to-phoneme converter (`src/lib/g2p.js`)
+- `convertWord(word)` converts an English word to DECtalk phoneme arrays using layered rules:
+  1. **Irregular override table** (~80 common irregular words like `the`, `of`, `love`, `through`)
+  2. **Multi-letter patterns** (4-char: `tion`, `sion`, `ture`; 3-char: `tch`, `dge`, `igh`)
+  3. **Digraphs**: consonant (`sh`, `ch`, `th`, `ph`, `kn`, `wr`) and vowel (`ea`, `ee`, `ai`, `oo`, `ow`, etc.)
+  4. **R-controlled vowels** (`ar`, `er`, `ir`, `or`, `ur`) — skipped when `r` starts a new syllable (e.g., `very` → `v eh r iy`)
+  5. **Context-dependent single letters**: `c`→`s` before e/i/y, `g`→`jh` before e/i/y, `s`→`z` between vowels, `y`→`ay` in monosyllabic words
+  6. **VCe (silent e) detection** for long vowels, with exceptions for `-nce`/`-nge` patterns
+  7. **`-le` suffix** → syllabic `ax l` when at word end preceded by a consonant
+  8. **Final `e`** is silent (except in IRREGULAR entries like `me`/`he`/`she`)
+  9. **Silent letter marking**: `b` after `m` at end, `l` in `alf`/`alk`/`alm` patterns
+  10. **Voiced `th`**: `dh` for common function words (`the`, `this`, `that`, `them`, etc.)
+- All phonemes output are valid DECtalk phonemes checked against the `phonemes.js` list
+- Imported by `PhonemeHelper.jsx`; inputs are lowercased and stripped of non-alpha chars
 
 ## Phoneme text input (`src/components/PhonemePalette.jsx`)
 - The composed display is a controlled `<input>` instead of a clickable button

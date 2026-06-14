@@ -154,6 +154,44 @@ body {
   color: #aa3333;
 }
 
+/* --- Phoneme Helper --- */
+.helper-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.helper-result {
+  background: #e8dcc0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.helper-word {
+  font-weight: bold;
+  color: #6b3a2a;
+}
+
+.helper-arrow {
+  color: #a09070;
+}
+
+.helper-phonemes {
+  color: #555;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+}
+
+.helper-empty {
+  margin-top: 6px;
+  color: #7a6a50;
+  font-style: italic;
+  font-size: 12px;
+}
+
 @media (max-width: 767px) {
   body {
     padding: 6px;
