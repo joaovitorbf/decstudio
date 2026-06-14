@@ -26,21 +26,28 @@ export function compileToDectalk(notes, bpm = 120) {
 
 export function parseFromDectalk(str, bpm = 120) {
   const cellMs = 60000 / bpm / 4;
-  const prefix = '[:PHONE ON][';
-  if (!str.startsWith(prefix) || !str.endsWith(']')) {
-    throw new Error('String must start with "[:PHONE ON][" and end with "]"');
+  str = str.toLowerCase();
+  const prefix = '[:phone on][';
+  if (!str.startsWith(prefix)) {
+    str = prefix + str.replace(/^\[+/, '');
+  }
+  if (!str.endsWith(']')) {
+    str += ']';
   }
   const inner = str.slice(prefix.length, -1);
-  const segmentRe = /([a-z_]+)<(\d+)(?:,(\d+))?>/g;
+  const segmentRe = /([a-z_]+)(?:<(\d+)(?:,(\d+))?>)?/g;
   const notes = [];
   let currentCell = 0;
+  let lastPitch = 25;
   let match;
 
   while ((match = segmentRe.exec(inner)) !== null) {
     const phoneme = match[1];
-    const durMs = parseInt(match[2], 10);
+    const durMs = match[2] !== undefined ? parseInt(match[2], 10) : 100;
     const pitchStr = match[3];
-    const duration = Math.round(durMs / cellMs);
+    const isAutoGap = phoneme === '_' && pitchStr === undefined;
+    const rawDuration = Math.round(durMs / cellMs);
+    const duration = isAutoGap ? rawDuration : Math.max(1, rawDuration);
     if (duration <= 0) continue;
 
     if (pitchStr !== undefined) {
@@ -48,10 +55,22 @@ export function parseFromDectalk(str, bpm = 120) {
       if (parsePhonemes(phoneme) === null) {
         throw new Error(`Invalid phoneme: "${phoneme}"`);
       }
+      lastPitch = pitch;
       notes.push({
         id: `${phoneme}-${currentCell}-${pitch}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         phoneme,
         pitch,
+        startCell: currentCell,
+        duration,
+      });
+    } else if (phoneme !== '_') {
+      if (parsePhonemes(phoneme) === null) {
+        throw new Error(`Invalid phoneme: "${phoneme}"`);
+      }
+      notes.push({
+        id: `${phoneme}-${currentCell}-${lastPitch}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        phoneme,
+        pitch: lastPitch,
         startCell: currentCell,
         duration,
       });

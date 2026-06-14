@@ -65,8 +65,13 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Auto-inserts `_<dur>` silence gaps between non-adjacent notes (gap in ms, based on actual time difference) — no pitch on auto-gaps
 - Silence phonemes (`_`) include pitch: `_<dur,pitch>` (distinguishes from auto-inserted gaps)
 - `parseFromDectalk(str)` reverses the compile output back into `Note[]`
+  - Auto-prepends `[:PHONE ON][` and appends `]` if missing (handles popular song dumps)
+  - Input is lowercased before parsing (case-insensitive)
   - Segments with pitch (`phoneme<dur,pitch>` or `_<dur,pitch>`) become note objects
+  - Phonemes without pitch (`phoneme<dur>` or bare `phoneme`) inherit the last known pitch (default 25 / C4)
   - Auto-inserted `_<dur>` (no pitch) advances the time cursor without creating a note
+  - Bare phonemes (no `<...>`) get a default 100ms duration
+  - Phoneme durations are clamped to minimum 1 cell (auto-gaps can still round to 0 and be skipped)
   - Phonemes are validated via `parsePhonemes` from `phonemes.js`; invalid phonemes throw
   - Note IDs are regenerated on import (deterministic content, random suffixes)
 - The compiled string is fully reversible: copy the string to save, paste + import to reload

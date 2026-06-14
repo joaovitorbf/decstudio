@@ -1,6 +1,6 @@
 export const PHONEME_GROUPS = [
   { label: 'Vowels', phonemes: ['iy', 'ih', 'ey', 'eh', 'ae', 'aa', 'ay', 'aw', 'ah', 'ao', 'ow', 'oy', 'uh', 'uw'] },
-  { label: 'Consonants', phonemes: ['d', 'r', 'm', 'f', 's', 'l', 't', 'n', 'b', 'p', 'k', 'g', 'v', 'z', 'sh', 'ch', 'jh', 'w', 'yx', 'hx'] },
+  { label: 'Consonants', phonemes: ['d', 'r', 'm', 'f', 's', 'l', 't', 'n', 'b', 'p', 'k', 'g', 'v', 'z', 'sh', 'ch', 'jh', 'th', 'dh', 'zh', 'ng', 'w', 'yx', 'hx', 'hv'] },
   { label: 'Other', phonemes: ['_'] },
 ];
 
