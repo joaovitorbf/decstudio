@@ -29,20 +29,201 @@ function snap(v) {
   return Math.round(v / SNAP) * SNAP;
 }
 
+function rowY(pitch) {
+  return 22 + 1 + (37 - pitch) * (CELL_H + 1);
+}
+
+function cellX(col) {
+  return LABEL_W + 1 + col * (CELL_W + 1);
+}
+
+function noteWidth(dur) {
+  return dur * CELL_W + (dur - 1) * 1;
+}
+
+function GridBackground() {
+  const cells = [];
+
+  for (let col = 0; col <= COLS; col++) {
+    cells.push(
+      <div key={`h-${col}`} style={{
+        width: CELL_W,
+        height: 22,
+        fontSize: '9px',
+        color: '#555',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#111',
+        fontFamily: 'monospace',
+      }}>
+        {col > 0 && col % 4 === 0 ? col / 4 : ''}
+      </div>
+    );
+  }
+
+  for (let row = ROWS - 1; row >= 0; row--) {
+    const pitch = row + 1;
+    cells.push(
+      <div key={`l-${row}`} style={{
+        width: LABEL_W,
+        height: CELL_H,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        paddingRight: '6px',
+        fontSize: '10px',
+        fontFamily: 'monospace',
+        color: row % 2 === 0 ? '#aaa' : '#555',
+        background: '#111',
+        borderBottom: '1px solid #333',
+        userSelect: 'none',
+      }}>
+        {pitchLabel(pitch)}
+      </div>
+    );
+
+    for (let col = 0; col < COLS; col++) {
+      cells.push(
+        <div key={`bg-${row}-${col}`} style={{
+          width: CELL_W,
+          height: CELL_H,
+          background: row % 2 === 0 ? '#222' : '#1a1a1a',
+          border: 'none',
+        }} />
+      );
+    }
+  }
+
+  return cells;
+}
+
+function NoteBlock({ note, onToggleNote, onUpdateNote }) {
+  const y = rowY(note.pitch);
+  const x = cellX(note.startCell);
+  const w = noteWidth(note.duration);
+  const color = noteColor(note.phoneme);
+
+  function handleMouseDown(e) {
+    e.stopPropagation();
+    const rect = document.querySelector('[data-grid]').getBoundingClientRect();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragged = false;
+
+    const onMove = (ev) => {
+      if (Math.abs(ev.clientX - startX) > 3 || Math.abs(ev.clientY - startY) > 3) {
+        dragged = true;
+      }
+      if (!dragged) return;
+      const col = Math.max(0, Math.min(COLS - 1, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1))));
+      const pitchRow = Math.max(0, Math.min(ROWS - 1, Math.floor((ev.clientY - rect.top - 22 - 1) / (CELL_H + 1))));
+      const newStart = Math.min(col, COLS - note.duration);
+      onUpdateNote(note.id, { startCell: newStart, pitch: ROWS - pitchRow });
+    };
+
+    const onUp = () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      if (!dragged) {
+        onToggleNote(note.pitch, note.startCell);
+      }
+    };
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onToggleNote(note.pitch, note.startCell);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      data-note
+      tabIndex={0}
+      onMouseDown={handleMouseDown}
+      onKeyDown={handleKeyDown}
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        width: w,
+        height: CELL_H,
+        background: color,
+        borderRadius: '3px',
+        cursor: 'grab',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '9px',
+        color: '#fff',
+        zIndex: 1,
+        userSelect: 'none',
+        border: 'none',
+        padding: 0,
+        fontFamily: 'inherit',
+      }}
+    >
+      <span style={{ pointerEvents: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {note.phoneme}
+      </span>
+      <span
+        aria-label="Resize left"
+        style={{
+          position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, cursor: 'ew-resize', zIndex: 2,
+          borderRight: '1px solid rgba(0,0,0,0.3)',
+        }}
+        onMouseDown={(e) => {
+          e.stopPropagation();
+          const rect = document.querySelector('[data-grid]').getBoundingClientRect();
+          const end = note.startCell + note.duration;
+          const onMove = (ev) => {
+            const col = Math.max(0, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1)));
+            const newStart = Math.min(snap(col), end - MIN_DUR);
+            onUpdateNote(note.id, { startCell: newStart, duration: end - newStart });
+          };
+          const onUp = () => {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+          };
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', onUp);
+        }}
+      />
+      <span
+        aria-label="Resize right"
+        style={{
+          position: 'absolute', right: 0, top: 0, bottom: 0, width: 5, cursor: 'ew-resize', zIndex: 2,
+          borderLeft: '1px solid rgba(0,0,0,0.3)',
+        }}
+        onMouseDown={(e) => {
+          e.stopPropagation();
+          const rect = document.querySelector('[data-grid]').getBoundingClientRect();
+          const startCell = note.startCell;
+          const onMove = (ev) => {
+            const col = Math.min(COLS - 1, Math.max(0, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1))));
+            const newDur = Math.max(MIN_DUR, snap(col + 1 - startCell));
+            onUpdateNote(note.id, { duration: Math.min(newDur, COLS - startCell) });
+          };
+          const onUp = () => {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+          };
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', onUp);
+        }}
+      />
+    </button>
+  );
+}
+
 export function PianoRoll({ notes, onToggleNote, onUpdateNote }) {
   const gridRef = useRef(null);
-
-  function rowY(pitch) {
-    return 22 + 1 + (37 - pitch) * (CELL_H + 1);
-  }
-
-  function cellX(col) {
-    return LABEL_W + 1 + col * (CELL_W + 1);
-  }
-
-  function noteWidth(dur) {
-    return dur * CELL_W + (dur - 1) * 1;
-  }
 
   function handleGridClick(e) {
     if (e.target.closest('[data-note]')) return;
@@ -74,180 +255,25 @@ export function PianoRoll({ notes, onToggleNote, onUpdateNote }) {
     position: 'relative',
   };
 
-  const bgStyle = (row, col) => ({
-    width: CELL_W,
-    height: CELL_H,
-    background: row % 2 === 0 ? '#222' : '#1a1a1a',
-    border: 'none',
-  });
-
-  const labelStyle = (row) => ({
-    width: LABEL_W,
-    height: CELL_H,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingRight: '6px',
-    fontSize: '10px',
-    fontFamily: 'monospace',
-    color: row % 2 === 0 ? '#aaa' : '#555',
-    background: '#111',
-    borderBottom: '1px solid #333',
-    userSelect: 'none',
-  });
-
-  const cells = [];
-
-  for (let col = 0; col <= COLS; col++) {
-    cells.push(
-      <div key={`h-${col}`} style={{
-        width: CELL_W,
-        height: 22,
-        fontSize: '9px',
-        color: '#555',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#111',
-        fontFamily: 'monospace',
-      }}>
-        {col > 0 && col % 4 === 0 ? col / 4 : ''}
-      </div>
-    );
-  }
-
-  for (let row = ROWS - 1; row >= 0; row--) {
-    const pitch = row + 1;
-    cells.push(
-      <div key={`l-${row}`} style={labelStyle(row)}>
-        {pitchLabel(pitch)}
-      </div>
-    );
-
-    for (let col = 0; col < COLS; col++) {
-      cells.push(
-        <div key={`bg-${row}-${col}`} style={bgStyle(row, col)} />
-      );
-    }
-  }
-
   return (
     <div style={gridOuterStyle}>
       <div
         ref={gridRef}
         style={gridStyle}
+        role="grid"
+        tabIndex={0}
+        data-grid
         onClick={handleGridClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            handleGridClick(e);
+          }
+        }}
       >
-        {cells}
-        {notes.map(note => {
-          const y = rowY(note.pitch);
-          const x = cellX(note.startCell);
-          const w = noteWidth(note.duration);
-          const color = noteColor(note.phoneme);
-
-          return (
-            <div
-              key={note.id}
-              data-note
-              onMouseDown={(e) => {
-                e.stopPropagation();
-                const rect = gridRef.current.getBoundingClientRect();
-                const startX = e.clientX;
-                const startY = e.clientY;
-                let dragged = false;
-                const origStart = note.startCell;
-                const origPitch = note.pitch;
-
-                const onMove = (ev) => {
-                  if (Math.abs(ev.clientX - startX) > 3 || Math.abs(ev.clientY - startY) > 3) {
-                    dragged = true;
-                  }
-                  if (!dragged) return;
-                  const col = Math.max(0, Math.min(COLS - 1, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1))));
-                  const pitchRow = Math.max(0, Math.min(ROWS - 1, Math.floor((ev.clientY - rect.top - 22 - 1) / (CELL_H + 1))));
-                  const newStart = Math.min(col, COLS - note.duration);
-                  onUpdateNote(note.id, { startCell: newStart, pitch: ROWS - pitchRow });
-                };
-
-                const onUp = () => {
-                  document.removeEventListener('mousemove', onMove);
-                  document.removeEventListener('mouseup', onUp);
-                  if (!dragged) {
-                    onToggleNote(note.pitch, note.startCell);
-                  }
-                };
-
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('mouseup', onUp);
-              }}
-              style={{
-                position: 'absolute',
-                left: x,
-                top: y,
-                width: w,
-                height: CELL_H,
-                background: color,
-                borderRadius: '3px',
-                cursor: 'grab',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '9px',
-                color: '#fff',
-                zIndex: 1,
-                userSelect: 'none',
-              }}
-            >
-              <span style={{ pointerEvents: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {note.phoneme}
-              </span>
-              <div
-                style={{
-                  position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, cursor: 'ew-resize', zIndex: 2,
-                  borderRight: '1px solid rgba(0,0,0,0.3)',
-                }}
-                onMouseDown={(e) => {
-                  e.stopPropagation();
-                  const end = note.startCell + note.duration;
-                  const onMove = (ev) => {
-                    const rect = gridRef.current.getBoundingClientRect();
-                    const col = Math.max(0, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1)));
-                    const newStart = Math.min(snap(col), end - MIN_DUR);
-                    onUpdateNote(note.id, { startCell: newStart, duration: end - newStart });
-                  };
-                  const onUp = () => {
-                    document.removeEventListener('mousemove', onMove);
-                    document.removeEventListener('mouseup', onUp);
-                  };
-                  document.addEventListener('mousemove', onMove);
-                  document.addEventListener('mouseup', onUp);
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute', right: 0, top: 0, bottom: 0, width: 5, cursor: 'ew-resize', zIndex: 2,
-                  borderLeft: '1px solid rgba(0,0,0,0.3)',
-                }}
-                onMouseDown={(e) => {
-                  e.stopPropagation();
-                  const startCell = note.startCell;
-                  const onMove = (ev) => {
-                    const rect = gridRef.current.getBoundingClientRect();
-                    const col = Math.min(COLS - 1, Math.max(0, Math.floor((ev.clientX - rect.left - LABEL_W - 1) / (CELL_W + 1))));
-                    const newDur = Math.max(MIN_DUR, snap(col + 1 - startCell));
-                    onUpdateNote(note.id, { duration: Math.min(newDur, COLS - startCell) });
-                  };
-                  const onUp = () => {
-                    document.removeEventListener('mousemove', onMove);
-                    document.removeEventListener('mouseup', onUp);
-                  };
-                  document.addEventListener('mousemove', onMove);
-                  document.addEventListener('mouseup', onUp);
-                }}
-              />
-            </div>
-          );
-        })}
+        <GridBackground />
+        {notes.map(note => (
+          <NoteBlock key={note.id} note={note} onToggleNote={onToggleNote} onUpdateNote={onUpdateNote} />
+        ))}
       </div>
     </div>
   );

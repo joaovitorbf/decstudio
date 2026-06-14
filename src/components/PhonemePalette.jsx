@@ -47,9 +47,10 @@ export function PhonemePalette({ composed, onToggle }) {
       ))}
       <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <span style={{ color: '#888', fontSize: '11px', minWidth: '80px' }}>Composed</span>
-        <span
-          onClick={() => composed.length > 0 && onToggle('__pop__')}
+        <button
+          onClick={() => onToggle('__pop__')}
           style={{
+            ...btnBase,
             fontFamily: 'monospace',
             fontSize: '15px',
             color: '#8cf',
@@ -59,10 +60,11 @@ export function PhonemePalette({ composed, onToggle }) {
             border: '1px solid #333',
             cursor: composed.length > 0 ? 'pointer' : 'default',
           }}
+          disabled={composed.length === 0}
           title="Click to remove last phoneme"
         >
           {composed.length > 0 ? composed.join('') : <span style={{ color: '#666' }}>none</span>}
-        </span>
+        </button>
         {composed.length > 1 && (
           <span style={{ fontSize: '11px', color: '#666' }}>
             {composed.map((ph, i) => `${ph}${i < composed.length - 1 ? ' + ' : ''}`).join('')}
