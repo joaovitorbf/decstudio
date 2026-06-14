@@ -28,7 +28,7 @@ export function PhonemePalette({ composed, onToggle }) {
           </div>
         ))}
         <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span class="palette-label">Composed</span>
+          <span class="palette-label" style={{ marginRight: 0 }}>Composed</span>
           <button
             onClick={() => onToggle('__pop__')}
             class="btn btn-sm"
