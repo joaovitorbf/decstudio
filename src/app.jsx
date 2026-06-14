@@ -341,6 +341,9 @@ export function App() {
           playheadCell={playCell}
         />
       </div>
+      <footer class="app-footer">
+        Made by <a href="https://codeberg.org/jvbf">João Fonsaka</a> | <a href="https://codeberg.org/jvbf/decstudio">Source code</a>
+      </footer>
     </div>
   );
 }
