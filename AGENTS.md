@@ -77,7 +77,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 ## Compiled string display
 - `Transport` receives a `compiledString` prop computed via `useMemo` in `App`
 - Shows the live DECtalk phoneme string in a monospace box below the controls
-- The `[:PHONE ON]` command prefix is stripped from the display string (but kept in the string sent to DECtalk on play)
+- The `[:PHONE ON]` command prefix is shown faithfully in the display string, matching what gets sent to DECtalk on play
 - Updates automatically as notes are added, removed, or modified
 - Displays a placeholder when no notes are placed
 
