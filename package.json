@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postinstall": "mkdir -p public && cp node_modules/@dectalk/dectalk/DECtalkMini.wasm public/DECtalkMini.wasm",
     "preview": "vite preview",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
