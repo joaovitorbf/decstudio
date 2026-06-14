@@ -32,6 +32,7 @@ src/
     audio.js                — Web Audio API playback (Int16Array → AudioBuffer)
     phonemes.js             — shared phoneme list and parsePhonemes validator
     compile.js              — Note[] ↔ DECtalk phoneme string (compile + parse)
+    songs.json              — built-in song examples (Scooby Dooby, Imperial March, etc.)
 public/
   DECtalkMini.wasm          — copied from node_modules/@dectalk/dectalk
 ```
@@ -103,6 +104,7 @@ The module fetches `DECtalkMini.wasm` relative to the page URL (since `_scriptNa
 - Invalid strings (bad format, invalid phonemes) show an error and revert to the last valid state
 - The `[:PHONE ON]` command prefix is shown faithfully in the display string, matching what gets sent to DECtalk on play
 - Updates automatically as notes are added, removed, or modified
+- A "Song examples..." `<select>` dropdown in Transport loads built-in songs from `src/lib/songs.json`; selecting a song parses it and populates the grid
 
 ## Note overlap constraints (`src/app.jsx`)
 - No two notes may overlap in time, regardless of pitch/row

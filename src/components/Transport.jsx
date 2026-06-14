@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'preact/hooks';
 import { parseFromDectalk } from '../lib/compile.js';
+import songs from '../lib/songs.json';
 
 export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, onImportNotes, onExport }) {
   const [editValue, setEditValue] = useState(compiledString);
@@ -18,6 +19,20 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
       setImportError(e.message);
       setEditValue(compiledString);
     }
+  }
+
+  function handleSongSelect(e) {
+    const data = e.target.value;
+    if (!data) return;
+    setEditValue(data);
+    try {
+      const notes = parseFromDectalk(data);
+      onImportNotes(notes);
+      setImportError(null);
+    } catch (err) {
+      setImportError(err.message);
+    }
+    e.target.value = '';
   }
 
   function handleKeyDown(e) {
@@ -53,6 +68,12 @@ export function Transport({ onPlay, onStop, isPlaying, isReady, compiledString, 
           >
             Export WAV
           </button>
+          <select class="song-select" onChange={handleSongSelect} style={{ marginLeft: '12px' }}>
+            <option value="">Song examples...</option>
+            {songs.map((s) => (
+              <option key={s.name} value={s.data}>{s.name}</option>
+            ))}
+          </select>
           <span class={'status ' + (isReady ? 'status-ready' : 'status-notready')} style={{ marginLeft: '12px' }}>
             {isReady ? 'DECtalk ready' : 'Initializing DECtalk...'}
           </span>
